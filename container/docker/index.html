@@ -241,10 +241,10 @@ docker compose up -d --scale worker=3</pre>
 
 <section class="card">
 <h2>2. How the pieces connect</h2>
-<p>Click a block to learn what it does. <b>Dockerfile ↗</b> opens its own page.</p>
+<p>Click a block to learn what it does. Some blocks have a button to see more details.</p>
 <div class="dia">
   <div class="zone"><small>You</small>
-    <a class="node" href="dockerfile.html">📄 Dockerfile ↗</a>
+    <button class="node" data-k="dockerfile">📄 Dockerfile</button>
     <button class="node" data-k="cli">⌨️ Docker CLI</button>
     <button class="node" data-k="desktop">🖱️ Docker Desktop</button>
   </div>
@@ -360,6 +360,7 @@ docker images                           # list local images</pre>
 </main>
 <script>
 const info = {
+  dockerfile: ['Dockerfile 📄 (the recipe)', 'A plain text file with the <b>instructions to build an image</b>. Docker reads it from top to bottom, for example: start from a base image (<code>FROM</code>), copy your code (<code>COPY</code>), install libraries (<code>RUN</code>) and define the start command (<code>CMD</code>).<br><br><a class="more" href="dockerfile.html">See more details: Dockerfile →</a>'],
   desktop: ['Docker Desktop 🖱️', 'You can also communicate with Docker through the <b>Docker Desktop</b> window: start and stop containers, read logs and see images and volumes with clicks. Like the CLI, it sends your requests to the <b>daemon</b>.<br><br>Docker Desktop is more than a window: the app also installs the daemon (inside a small Linux VM on a Mac) and the CLI.'],
   host: ['Docker host 🍳 (the kitchen)', 'The machine where Docker runs your containers. Inside this kitchen works the <b>daemon</b> (the chef), who uses <b>images</b> (recipes), makes <b>containers</b> (dishes), and manages <b>volumes</b> and <b>networks</b>.<br><br>When you download <b>Docker Desktop</b> on a Mac or Windows, this is the big piece you get: it sets up a small Linux virtual machine that works as the host, with the daemon inside. It also installs the <b>CLI</b> (the waiter). On a Linux server, you usually install Docker Engine, and the server itself is the host.'],
   cli: ['Docker CLI', 'The <code>docker</code> command you type. It sends your requests to the daemon through an API.<br><br><a class="more" href="commands.html">See more details: 50 commands →</a>'],
