@@ -46,6 +46,31 @@ a{color:var(--blue)}
 .ex details{margin-top:10px;font-size:14px}
 .ex summary{cursor:pointer;font-weight:600;color:var(--blue)}
 .ex ul{padding-left:18px;margin:8px 0}
+.zone.hostbox{border:3px solid var(--blue);background:var(--soft);padding:0 10px 10px;overflow:hidden}
+.node.host{margin:0 -10px 4px;border:0;border-radius:0;background:var(--blue);color:#fff;font-size:14px;font-weight:700;letter-spacing:.08em;padding:12px}
+.node.host:hover,.node.host:focus-visible,.node.host.on{transform:none;background:#0b3fae}
+.row{display:flex;align-items:center;gap:6px;margin:16px 0}
+.fhost{display:flex;align-items:center;gap:6px;border:3px solid var(--blue);border-radius:14px;padding:24px 8px 8px;position:relative;flex:2.6;min-width:0}
+.fhost>small{position:absolute;top:3px;left:10px;font-weight:700;color:var(--blue)}
+.box{flex:1;min-width:0;text-align:center;border:2px solid var(--line);border-radius:12px;padding:10px 4px;font-size:22px;opacity:.35;transition:.4s}
+.box b,.box small{display:block;font-size:13px;line-height:1.4}
+.box small{color:var(--mu);font-size:11px}
+.box.seen{opacity:.7}
+.box.on{opacity:1;border-color:var(--blue);background:var(--soft);transform:scale(1.05)}
+.link{width:56px;flex:none;text-align:center;font-size:12px;font-weight:700;color:var(--blue);opacity:.25;transition:.4s}
+.link i{display:block;height:3px;background:var(--blue);position:relative;margin-top:4px}
+.link i::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:var(--blue);top:-4px;left:0;display:none}
+.link.on{opacity:1}
+.link.on i::after{display:block;animation:go 1.2s linear infinite}
+.link.back.on i::after{animation-direction:reverse}
+@keyframes go{from{left:0}to{left:calc(100% - 11px)}}
+.ctrl{display:flex;justify-content:space-between;align-items:center}
+.ctrl button{font:inherit;cursor:pointer;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 16px}
+.ctrl button:disabled{opacity:.35;cursor:default}
+#dots{letter-spacing:6px;color:var(--blue)}
+#ftext{min-height:52px}
+@media(max-width:700px){.row,.fhost{flex-direction:column;align-items:stretch}.fhost{flex:none}.link i{display:none}}
+@media(prefers-reduced-motion:reduce){.link.on i::after{animation:none}}
 </style>
 <script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
@@ -222,7 +247,7 @@ docker compose up -d --scale worker=3</pre>
     <button class="node" data-k="cli">⌨️ Docker CLI</button>
   </div>
   <div class="arrow">commands<br>→</div>
-  <div class="zone"><small>Docker host</small>
+  <div class="zone hostbox"><button class="node host" data-k="host">🖥️ DOCKER HOST ⓘ</button>
     <button class="node" data-k="daemon">⚙️ Daemon (dockerd)</button>
     <button class="node" data-k="image">📦 Image</button>
     <button class="node" data-k="container">🐳 Container</button>
@@ -241,6 +266,9 @@ docker compose up -d --scale worker=3</pre>
 <h2>3. Key concepts</h2>
 <table>
 <tr><th>Concept</th><th>Meaning</th></tr>
+<tr><td>Docker host</td><td>The machine, physical or virtual, where Docker runs containers. On a Mac, it is a small Linux VM inside Docker Desktop. <i>(The kitchen)</i></td></tr>
+<tr><td>Docker daemon (<code>dockerd</code>)</td><td>The background service on the host that coordinates images, containers, volumes and networks. <i>(The chef)</i></td></tr>
+<tr><td>Docker CLI</td><td>The <code>docker</code> command you type. It sends your requests to the daemon, which can be on the same machine or a remote one. <i>(The waiter)</i></td></tr>
 <tr><td>Dockerfile</td><td>A text file with the steps to build an image</td></tr>
 <tr><td>Image</td><td>A read-only template, made of layers</td></tr>
 <tr><td>Container</td><td>A running (or stopped) instance of an image</td></tr>
@@ -251,8 +279,31 @@ docker compose up -d --scale worker=3</pre>
 </table>
 </section>
 
+<section class="card" id="flow">
+<h2>4. From code to running app</h2>
+<p id="ftitle" aria-live="polite"></p>
+<pre id="fcmd"></pre>
+<div class="row">
+  <div class="box" data-s="1">📄<b>Dockerfile</b><small>+ your code</small></div>
+  <div class="link" data-s="1"><span>build</span><i></i></div>
+  <div class="fhost"><small>🖥️ Docker host</small>
+    <div class="box" data-s="1 2">📦<b>Image</b><small>example-app</small></div>
+    <div class="link" data-s="2"><span>run</span><i></i></div>
+    <div class="box" data-s="2 3">🐳<b>Container</b><small>port 8080</small></div>
+  </div>
+  <div class="link back" data-s="3"><span>request</span><i></i></div>
+  <div class="box" data-s="3">💻<b>Your computer</b><small>localhost:8080</small></div>
+</div>
+<p id="ftext"></p>
+<div class="ctrl">
+  <button id="prev">← Back</button>
+  <span id="dots"></span>
+  <button id="next">Next →</button>
+</div>
+</section>
+
 <section class="card">
-<h2>4. Notes</h2>
+<h2>5. Notes</h2>
 <h3>Container vs. virtual machine</h3>
 <table>
 <tr><th></th><th>Container</th><th>Virtual machine</th></tr>
@@ -273,7 +324,7 @@ docker images                           # list local images</pre>
 </section>
 
 <section class="card">
-<h2>5. My notes</h2>
+<h2>6. My notes</h2>
 <p><i>Write here what you learn, in your own words.</i></p>
 <h3>What is a runtime?</h3>
 <p>A <b>runtime</b> is the software a program needs <i>while it is running</i>. The word has two common meanings here:</p>
@@ -288,8 +339,9 @@ docker images                           # list local images</pre>
 </main>
 <script>
 const info = {
+  host: ['Docker host 🍳 (the kitchen)', 'The machine where Docker runs your containers. Inside this kitchen works the <b>daemon</b> (the chef), who uses <b>images</b> (recipes), makes <b>containers</b> (dishes), and manages <b>volumes</b> and <b>networks</b>.<br><br>When you download <b>Docker Desktop</b> on a Mac or Windows, this is the big piece you get: it sets up a small Linux virtual machine that works as the host, with the daemon inside. It also installs the <b>CLI</b> (the waiter). On a Linux server, you usually install Docker Engine, and the server itself is the host.'],
   cli: ['Docker CLI', 'The <code>docker</code> command you type. It sends your requests to the daemon through an API.'],
-  daemon: ['Daemon (dockerd)', 'The background service that does the work: builds images, runs containers, manages volumes and networks.'],
+  daemon: ['Daemon (dockerd) 👨‍🍳 (the chef)', '<b>The Docker daemon is the piece that handles API calls from the CLI and builds images from a Dockerfile.</b><br><br>Its main jobs:<br>• <b>Builds images</b> from a Dockerfile, using a component called <b>BuildKit</b><br>• <b>Runs and stops</b> containers<br>• <b>Pulls and pushes</b> images to a registry<br>• <b>Manages volumes and networks</b>'],
   image: ['Image', 'A read-only package made of layers. One image can start many containers.'],
   container: ['Container', 'A running image: an isolated process. Changes inside it are lost when you remove it, unless you use a volume.'],
   volume: ['Volume', 'Storage managed by Docker, outside the container. Use it for databases and files you must keep.'],
@@ -308,6 +360,31 @@ document.getElementById('theme').onclick = () => {
   const dark = document.documentElement.classList.toggle('dark');
   try { localStorage.setItem('aws-theme', dark ? 'dark' : 'light'); } catch (e) {}
 };
+</script>
+<script>
+const steps = [
+  ['Step 1: Build the image', 'docker build -t example-app .', 'Docker reads the <b>Dockerfile</b>, takes your code and creates an <b>image</b>. The image is stored on the Docker host. Nothing is running yet.'],
+  ['Step 2: Run the container', 'docker run -d -p 8080:8080 example-app', 'Docker creates a <b>container</b> from the image and starts it. <code>-d</code> runs it in the background. <code>-p</code> connects port 8080 of your computer to port 8080 of the container.'],
+  ['Step 3: Access the application', 'curl http://localhost:8080', 'Your computer sends a request to <code>localhost:8080</code>. It reaches the app inside the container, and the answer comes back. You can also open that address in your browser.']
+];
+let step = 0;
+function draw() {
+  const [title, cmd, text] = steps[step], n = String(step + 1);
+  document.getElementById('ftitle').innerHTML = `<b>${title}</b>`;
+  document.getElementById('fcmd').textContent = cmd;
+  document.getElementById('ftext').innerHTML = text;
+  for (const el of document.querySelectorAll('#flow [data-s]')) {
+    const list = el.dataset.s.split(' ');
+    el.classList.toggle('on', list.includes(n));
+    el.classList.toggle('seen', Math.min(...list) <= step + 1);
+  }
+  document.getElementById('dots').textContent = steps.map((_, i) => i === step ? '●' : '○').join('');
+  document.getElementById('prev').disabled = step === 0;
+  document.getElementById('next').textContent = step === steps.length - 1 ? '↺ Start again' : 'Next →';
+}
+document.getElementById('prev').onclick = () => { step--; draw(); };
+document.getElementById('next').onclick = () => { step = (step + 1) % steps.length; draw(); };
+draw();
 </script>
 </body>
 </html>
