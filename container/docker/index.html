@@ -33,10 +33,24 @@ a{color:var(--blue)}
 .arrow{text-align:center;color:var(--blue);font-size:13px;font-weight:700}
 #info{margin-top:14px;background:var(--soft);border-radius:10px;padding:12px 14px;min-height:56px}
 @media(max-width:700px){.dia{grid-template-columns:1fr}}
+
+:root.dark{--bg:#0a1220;--card:#121d30;--tx:#e3ecf8;--mu:#93a8c2;--line:#26395a;--blue:#4c8dff;--navy:#a9c8ff;--soft:#1a2b47}
+:root.dark header{background:linear-gradient(135deg,#050d1f,#12306e)}
+#theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
+.examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.ex{border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.ex h4{margin:0;font-size:16px;color:var(--navy)}
+.ex p{margin:6px 0;font-size:14px}
+.ex pre{font-size:12px;margin:8px 0 0}
+.examples{align-items:start}
+.ex details{margin-top:10px;font-size:14px}
+.ex summary{cursor:pointer;font-weight:600;color:var(--blue)}
+.ex ul{padding-left:18px;margin:8px 0}
 </style>
+<script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
 <body>
-<header><div class="wrap"><a href="../../index.html">← My path to AWS</a><h1>🐳 Docker</h1><p>Package it once, run it anywhere</p></div></header>
+<header><div class="wrap"><button id="theme">🌓 Theme</button><a href="../../index.html">← My path to AWS</a><h1>🐳 Docker</h1><p>Package it once, run it anywhere</p></div></header>
 <main>
 
 <section class="card">
@@ -44,6 +58,159 @@ a{color:var(--blue)}
 <p><b>Docker</b> is a tool to package an application with everything it needs (code, runtime, libraries and settings) and run it the same way on any machine that has a container engine.</p>
 <p>It solves the classic problem <i>"it works on my machine"</i>: you do not ship only the code, you ship the environment too.</p>
 <div class="tip"><b>In one line:</b> build once, run anywhere (for the same CPU architecture, or with a multi-architecture image).</div>
+<h3>Examples</h3>
+<div class="examples">
+<div class="ex"><h4>🖥️ Frontend app</h4><p>What the user sees in the browser. The container serves the HTML, CSS and JavaScript files.</p><p><b>Example:</b> A React site served by Nginx</p><pre>docker run -d -p 8080:80 \
+  -v "$PWD/dist:/usr/share/nginx/html:ro" \
+  nginx:alpine</pre>
+<details><summary>More details</summary>
+<p><b>Nginx is not the engine.</b> It is a web server that runs inside the container and sends your files to the browser. Docker Engine runs outside and manages the container.</p>
+<pre>Your computer
+└── Docker Engine
+    └── Container
+        └── Nginx
+            └── HTML, CSS, JS</pre>
+<ul>
+<li><code>nginx:alpine</code>: Nginx on Alpine, a very small Linux</li>
+<li><code>-p 8080:80</code>: your port 8080 goes to port 80 in the container. Open <code>http://localhost:8080</code></li>
+<li><code>-v …:ro</code>: shares your <code>dist</code> folder, read-only</li>
+</ul>
+<p>With React, Node.js <b>builds</b> the files and Nginx only <b>serves</b> them.</p>
+</details>
+</div>
+<div class="ex"><h4>⚙️ Backend app</h4><p>The logic behind the screen. It receives requests, applies rules and returns data.</p><p><b>Example:</b> A Python or Node.js API</p><pre>docker build -t example-api .
+docker run -d -p 8000:8000 example-api</pre>
+<details><summary>More details</summary>
+<p><b>You do not need to install Python, PHP or Node.js on your computer.</b> You only need Docker. The language comes inside the image, so two projects can use different versions without conflicts.</p>
+<pre>docker run --rm python:3.12-slim python --version
+docker run --rm node:22-alpine node --version
+docker run --rm php:8.3-cli php --version</pre>
+<p>Run your own code by sharing your folder with the container:</p>
+<pre>docker run --rm -v "$PWD:/app" -w /app \
+  python:3.12-slim python app.py</pre>
+<ul>
+<li><code>-v "$PWD:/app"</code>: shares your current folder</li>
+<li><code>-w /app</code>: runs the command in that folder</li>
+</ul>
+<p>Your editor may still want the language installed for autocomplete. The VS Code <b>Dev Containers</b> extension avoids that.</p>
+</details>
+</div>
+<div class="ex"><h4>🗄️ Database app</h4><p>Stores data. Use a volume, so the data survives if you remove the container.</p><p><b>Example:</b> PostgreSQL for local development</p><pre>docker run -d -p 5432:5432 \
+  -e POSTGRES_PASSWORD=change-me \
+  -v pgdata:/var/lib/postgresql/data \
+  postgres:17</pre>
+<details><summary>More details</summary>
+<p><b>You can run most database engines in a container</b> instead of installing them, and delete them when you do not need them.</p>
+<p><b>MongoDB</b></p>
+<pre>docker run -d -p 27017:27017 \
+  -v mongodata:/data/db mongo:8</pre>
+<p><b>SQL Server</b></p>
+<pre>docker run -d -p 1433:1433 \
+  --platform linux/amd64 \
+  -e ACCEPT_EULA=Y \
+  -e MSSQL_SA_PASSWORD='Change-me-123' \
+  -v mssqldata:/var/opt/mssql \
+  mcr.microsoft.com/mssql/server:2022-latest</pre>
+<ul>
+<li><b>Use a volume</b> (<code>-v</code>), so your data survives if you remove the container.</li>
+<li><b>SQL Server is built for Intel/AMD processors.</b> On a Mac with an Apple chip it runs through emulation, so it can be slower or unstable.</li>
+<li><b>Not every database is available.</b> Cloud services like Amazon Aurora cannot run on your computer. For DynamoDB, AWS offers <b>DynamoDB Local</b> for testing.</li>
+</ul>
+<p>The passwords are only examples for local use.</p>
+</details>
+</div>
+<div class="ex"><h4>⚡ Cache</h4><p>Keeps frequently used data in memory, so the app answers faster.</p><p><b>Example:</b> Redis for user sessions</p><pre>docker run -d -p 6379:6379 redis:alpine</pre>
+<details><summary>More details</summary>
+<p><b>You can run in-memory databases in a container too</b>, without installing them.</p>
+<pre># Redis, saving data to a volume
+docker run -d -p 6379:6379 \
+  -v redisdata:/data \
+  redis:alpine redis-server --appendonly yes
+
+# Valkey (open source, based on Redis)
+docker run -d -p 6379:6379 valkey/valkey:alpine
+
+# Memcached
+docker run -d -p 11211:11211 memcached:alpine</pre>
+<ul>
+<li><b>Data lives in memory (RAM)</b>, so it is very fast.</li>
+<li><b>It can be lost</b> when the container stops or is removed. Redis and Valkey can save to disk; Memcached is normally used only as a temporary cache.</li>
+<li><b>Use only one on port 6379</b> at a time, or change the first port (<code>-p 6380:6379</code>).</li>
+<li><b>On AWS:</b> <b>ElastiCache</b> (Valkey, Redis OSS, Memcached) is the managed cache. <b>MemoryDB</b> is a durable in-memory database.</li>
+</ul>
+</details>
+</div>
+<div class="ex"><h4>📬 Background worker</h4><p>Does slow tasks without making the user wait. It usually reads them from a queue.</p><p><b>Example:</b> Sending emails or resizing images</p><pre>docker run -d example-api python worker.py</pre>
+<details><summary>More details</summary>
+<p><b>A worker is a program with no screen and no users.</b> It waits for messages in a queue and processes them one by one.</p>
+<pre>User → API → Queue → Worker → result
+       (answers
+        at once)</pre>
+<p><b>Example:</b> a user uploads a photo. The API saves a message "resize this photo" and answers immediately. The worker resizes it later.</p>
+<p><b>Why use it</b></p>
+<ul>
+<li>The user does not wait for slow tasks.</li>
+<li>If the worker fails, the message can be processed again.</li>
+<li>More messages? Start more workers.</li>
+</ul>
+<p><b>Run it with Docker Compose</b> (<code>compose.yaml</code>). The API and the worker use the same image with a different command:</p>
+<pre>services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+  worker:
+    build: .
+    command: python worker.py
+  queue:
+    image: redis:alpine</pre>
+<pre>docker compose up -d
+docker compose logs -f worker
+docker compose up -d --scale worker=3</pre>
+<p>Your code connects to the queue using the name <code>queue</code> as the host. Common libraries: Celery or RQ (Python), BullMQ (Node.js).</p>
+<p><b>On AWS:</b> the queue is usually <b>Amazon SQS</b> and the worker is an <b>ECS service</b> without a load balancer. It can scale by the number of waiting messages. For short tasks, <b>Lambda</b> is another option.</p>
+<p><b>Good practice:</b> make tasks <b>idempotent</b> (running one twice gives the same result), and use a <b>dead-letter queue</b> for messages that keep failing.</p>
+<p><b>What about Windows Services and Task Scheduler?</b> It is possible, but only with <b>Windows containers</b>, which run only on Windows (not on a Mac). It is usually not the best way:</p>
+<ul>
+<li><b>Windows Services</b> can work in Windows Server Core, but the container lives only while its main process runs. A tool such as <code>ServiceMonitor.exe</code> can watch the service.</li>
+<li><b>Task Scheduler</b> can work in some images, but logs and errors are harder to see, and a failed task may not stop the container.</li>
+</ul>
+<p><b>The container way:</b> keep the schedule outside and let the container only do the work.</p>
+<table>
+<tr><th>In Windows</th><th>With containers</th><th>On AWS</th></tr>
+<tr><td>Windows Service</td><td>A program that runs all the time</td><td>ECS service</td></tr>
+<tr><td>Task Scheduler</td><td>Starts, works and stops</td><td>EventBridge Scheduler → ECS <code>RunTask</code></td></tr>
+</table>
+<p><b>.NET:</b> a Windows Service can become a <b>Worker Service</b> in a Linux container, if it does not depend on Windows-only features.</p>
+<p><b>SAA-C03 tip:</b> for a scheduled job without managing servers, think <b>EventBridge Scheduler</b> with <b>Lambda</b> (up to 15 minutes) or an <b>ECS Fargate task</b> (longer).</p>
+</details>
+</div>
+<div class="ex"><h4>🤖 Batch or ML job</h4><p>Starts, does one job and stops.</p><p><b>Example:</b> Training a model or making a daily report</p><pre>docker run --rm example-job python train.py</pre>
+<details><summary>More details</summary>
+<p><b>A batch job has a beginning and an end.</b> The container starts, does the work and stops. It does not wait for requests.</p>
+<pre>Input data → Container → Result → stops</pre>
+<p><b>Keep the data outside the container</b>, by sharing folders:</p>
+<pre>docker run --rm \
+  -v "$PWD/data:/app/data:ro" \
+  -v "$PWD/models:/app/models" \
+  example-job python train.py</pre>
+<ul>
+<li><code>--rm</code>: removes the container when it finishes</li>
+<li><code>data</code> is read-only (<code>:ro</code>); the trained model is saved in <code>models</code></li>
+<li><b>Exit code</b> <code>0</code> means success; any other number means it failed</li>
+<li><b>GPU:</b> <code>--gpus all</code> needs an NVIDIA GPU and its container toolkit; it does not work on a Mac</li>
+</ul>
+<table>
+<tr><th>On AWS</th><th>Good for</th></tr>
+<tr><td><b>Lambda</b></td><td>Short jobs, up to 15 minutes</td></tr>
+<tr><td><b>ECS RunTask</b> (Fargate)</td><td>Longer jobs without servers (no GPU)</td></tr>
+<tr><td><b>AWS Batch</b></td><td>Many jobs with queues and priorities; can use GPU on EC2</td></tr>
+<tr><td><b>SageMaker</b></td><td>Training and serving ML models</td></tr>
+</table>
+<p><b>SAA-C03 tip:</b> if a job can be interrupted and retried, <b>Spot</b> capacity saves money.</p>
+</details>
+</div>
+</div>
+<p><small>Replace <code>change-me</code> and the <code>example-</code> names with your own, and never commit real passwords. On AWS, production databases usually run on a managed service such as RDS.</small></p>
 </section>
 
 <section class="card">
@@ -108,7 +275,14 @@ docker images                           # list local images</pre>
 <section class="card">
 <h2>5. My notes</h2>
 <p><i>Write here what you learn, in your own words.</i></p>
-<ul><li>…</li></ul>
+<h3>What is a runtime?</h3>
+<p>A <b>runtime</b> is the software a program needs <i>while it is running</i>. The word has two common meanings here:</p>
+<table>
+<tr><th>Type</th><th>What it does</th><th>Examples</th></tr>
+<tr><td>Language runtime</td><td>Executes your code</td><td>Python interpreter, Node.js, Java (JVM)</td></tr>
+<tr><td>Container runtime</td><td>Creates and runs containers</td><td>containerd, runc</td></tr>
+</table>
+<div class="tip"><b>Example:</b> in <code>FROM python:3.12-slim</code>, the image already includes the Python runtime, so you do not install Python yourself.</div>
 </section>
 
 </main>
@@ -127,6 +301,12 @@ for (const n of nodes) n.onclick = () => {
   nodes.forEach(x => x.classList.toggle('on', x === n));
   const [title, text] = info[n.dataset.k];
   document.getElementById('info').innerHTML = `<b>${title}</b><br>${text}`;
+};
+</script>
+<script>
+document.getElementById('theme').onclick = () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('aws-theme', dark ? 'dark' : 'light'); } catch (e) {}
 };
 </script>
 </body>

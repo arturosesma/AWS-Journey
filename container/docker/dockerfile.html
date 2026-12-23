@@ -24,7 +24,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
 th{background:var(--soft)}
 a{color:var(--blue)}
+
+:root.dark{--bg:#0a1220;--card:#121d30;--tx:#e3ecf8;--mu:#93a8c2;--line:#26395a;--blue:#4c8dff;--navy:#a9c8ff;--soft:#1a2b47}
+:root.dark header{background:linear-gradient(135deg,#050d1f,#12306e)}
+#theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
 </style>
+<script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
 <body>
 <header><div class="wrap"><a href="index.html">← Back to Docker</a><h1>📄 Dockerfile</h1><p>The recipe for an image</p></div></header>
