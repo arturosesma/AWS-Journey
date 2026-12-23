@@ -71,6 +71,7 @@ a{color:var(--blue)}
 #ftext{min-height:52px}
 @media(max-width:700px){.row,.fhost{flex-direction:column;align-items:stretch}.fhost{flex:none}.link i{display:none}}
 @media(prefers-reduced-motion:reduce){.link.on i::after{animation:none}}
+.more{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border-radius:8px;padding:8px 14px;font-weight:600}
 </style>
 <script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
@@ -245,6 +246,7 @@ docker compose up -d --scale worker=3</pre>
   <div class="zone"><small>You</small>
     <a class="node" href="dockerfile.html">📄 Dockerfile ↗</a>
     <button class="node" data-k="cli">⌨️ Docker CLI</button>
+    <button class="node" data-k="desktop">🖱️ Docker Desktop</button>
   </div>
   <div class="arrow">commands<br>→</div>
   <div class="zone hostbox"><button class="node host" data-k="host">🖥️ DOCKER HOST ⓘ</button>
@@ -334,15 +336,51 @@ docker images                           # list local images</pre>
 <tr><td>Container runtime</td><td>Creates and runs containers</td><td>containerd, runc</td></tr>
 </table>
 <div class="tip"><b>Example:</b> in <code>FROM python:3.12-slim</code>, the image already includes the Python runtime, so you do not install Python yourself.</div>
+<h3>Container vs. virtual machine: the clear difference</h3>
+<p><b>A virtual machine has its own operating system. A container shares the operating system kernel of its host.</b></p>
+<pre>VIRTUAL MACHINES                   CONTAINERS
+
+[ App A ]    [ App B ]             [ App A ]    [ App B ]
+[ Libs  ]    [ Libs  ]             [ Libs  ]    [ Libs  ]
+[ Full OS]   [ Full OS]            [     Docker Engine   ]
+[       Hypervisor    ]            [ Host OS (one kernel)]
+[       Hardware      ]            [       Hardware      ]</pre>
+<table>
+<tr><th></th><th>Container</th><th>Virtual machine</th></tr>
+<tr><td>What it is</td><td>An isolated process</td><td>A complete computer made with software</td></tr>
+<tr><td>Kernel</td><td>Shared with the host</td><td>Its own</td></tr>
+<tr><td>Startup</td><td>Usually seconds or less</td><td>Usually tens of seconds or minutes</td></tr>
+<tr><td>Size</td><td>Usually megabytes</td><td>Usually gigabytes</td></tr>
+<tr><td>Isolation</td><td>Lighter</td><td>Stronger</td></tr>
+<tr><td>On AWS</td><td>ECS, EKS</td><td>EC2</td></tr>
+</table>
+<div class="tip"><b>Kitchen idea:</b> VMs are separate houses, each with its own kitchen and pipes. Containers are apartments in one building: private rooms, but shared pipes (the kernel).</div>
 </section>
 
 </main>
 <script>
 const info = {
+  desktop: ['Docker Desktop 🖱️', 'You can also communicate with Docker through the <b>Docker Desktop</b> window: start and stop containers, read logs and see images and volumes with clicks. Like the CLI, it sends your requests to the <b>daemon</b>.<br><br>Docker Desktop is more than a window: the app also installs the daemon (inside a small Linux VM on a Mac) and the CLI.'],
   host: ['Docker host 🍳 (the kitchen)', 'The machine where Docker runs your containers. Inside this kitchen works the <b>daemon</b> (the chef), who uses <b>images</b> (recipes), makes <b>containers</b> (dishes), and manages <b>volumes</b> and <b>networks</b>.<br><br>When you download <b>Docker Desktop</b> on a Mac or Windows, this is the big piece you get: it sets up a small Linux virtual machine that works as the host, with the daemon inside. It also installs the <b>CLI</b> (the waiter). On a Linux server, you usually install Docker Engine, and the server itself is the host.'],
-  cli: ['Docker CLI', 'The <code>docker</code> command you type. It sends your requests to the daemon through an API.'],
+  cli: ['Docker CLI', 'The <code>docker</code> command you type. It sends your requests to the daemon through an API.<br><br><a class="more" href="commands.html">See more details: 50 commands →</a>'],
   daemon: ['Daemon (dockerd) 👨‍🍳 (the chef)', '<b>The Docker daemon is the piece that handles API calls from the CLI and builds images from a Dockerfile.</b><br><br>Its main jobs:<br>• <b>Builds images</b> from a Dockerfile, using a component called <b>BuildKit</b><br>• <b>Runs and stops</b> containers<br>• <b>Pulls and pushes</b> images to a registry<br>• <b>Manages volumes and networks</b>'],
-  image: ['Image', 'A read-only package made of layers. One image can start many containers.'],
+  image: ['Image 📦 (the frozen meal kit)', `<b>An image is a read-only template built from a Dockerfile. It is not running. When you run it, Docker creates a container from it.</b>
+<ul>
+<li><b>An image is not a container.</b> It is a read-only template (your code, runtime and libraries), created by <code>docker build</code>.</li>
+<li><b>The image does not turn into a container.</b> <code>docker run</code> creates a <b>new container from the image</b>, and the image stays as it was. That is why one image can start many containers.</li>
+<li>An image is made of <b>layers</b>.</li>
+</ul>
+<pre>Dockerfile ──build──▶ Image ──run──▶ Container 1
+                        │
+                        ├──run──▶ Container 2
+                        └──run──▶ Container 3</pre>
+<table>
+<tr><th>Docker</th><th>Kitchen</th></tr>
+<tr><td>Dockerfile</td><td>The written instructions for preparing everything</td></tr>
+<tr><td>Image</td><td>A ready meal kit, frozen: complete, but nobody is eating it</td></tr>
+<tr><td>Container</td><td>A served dish made from that kit</td></tr>
+</table>
+<p>In programming terms, the image is like a <b>class</b> and each container is like an <b>object</b>.</p>`],
   container: ['Container', 'A running image: an isolated process. Changes inside it are lost when you remove it, unless you use a volume.'],
   volume: ['Volume', 'Storage managed by Docker, outside the container. Use it for databases and files you must keep.'],
   network: ['Network', 'Connects containers. <code>-p 8080:80</code> sends host port 8080 to container port 80.'],
