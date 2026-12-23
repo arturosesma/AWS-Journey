@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dockerfile</title>
+<style>
+:root{--bg:#eef6fd;--card:#fff;--tx:#10243a;--mu:#5b7188;--line:#d3e4f3;--blue:#1d63ed;--navy:#00245d;--soft:#e5f0ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:34px 20px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header a{color:#cfe2ff;font-size:14px}
+header h1{margin:10px 0 4px;font-size:34px}
+header p{margin:0;opacity:.9}
+main{max-width:860px;margin:-32px auto 0;padding:0 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 6px 20px #00245d14}
+h2{margin:0 0 10px;font-size:21px;color:var(--navy)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0b1a33;color:#e6efff;padding:14px;border-radius:10px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace}
+.tip{border-left:4px solid var(--blue);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="index.html">← Back to Docker</a><h1>📄 Dockerfile</h1><p>The recipe for an image</p></div></header>
+<main>
+
+<section class="card">
+<h2>1. Introduction: what is a Dockerfile?</h2>
+<p>A plain text file with instructions. Docker reads it from top to bottom to build an image.</p>
+</section>
+<section class="card">
+<h2>2. How it connects</h2>
+<p style="text-align:center"><code>Dockerfile</code> → <code>docker build</code> → <code>Image</code> → <code>docker run</code> → <code>Container</code></p>
+</section>
+<section class="card">
+<h2>3. Example</h2>
+<pre># Start from a small base image
+FROM python:3.12-slim
+WORKDIR /app
+# Copy dependencies first to reuse the cache
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8080
+CMD ["python", "app.py"]</pre>
+</section>
+<section class="card">
+<h2>4. Notes and concepts</h2>
+<table>
+<tr><th>Instruction</th><th>What it does</th></tr>
+<tr><td><code>FROM</code></td><td>Base image</td></tr>
+<tr><td><code>WORKDIR</code></td><td>Working folder inside the image</td></tr>
+<tr><td><code>COPY</code></td><td>Copies your files into the image</td></tr>
+<tr><td><code>RUN</code></td><td>Runs a command while building</td></tr>
+<tr><td><code>ENV</code></td><td>Sets an environment variable</td></tr>
+<tr><td><code>EXPOSE</code></td><td>Documents the port; it does not publish it</td></tr>
+<tr><td><code>CMD</code></td><td>Default command when the container starts; easy to override</td></tr>
+<tr><td><code>ENTRYPOINT</code></td><td>The fixed executable of the container</td></tr>
+</table>
+<div class="tip">Put the things that change less at the top: Docker reuses cached layers and builds faster. Use a <code>.dockerignore</code> file, and never put secrets in the image.</div>
+</section>
+
+</main>
+
+</body>
+</html>

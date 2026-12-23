@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My path to AWS certification</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--tx:#1d2433;--mu:#667085;--line:#e3e7ee;--ac:#c2620a;--soft:#fff4e6;--code:#131a27}
+:root.dark{--bg:#0f1420;--card:#171e2c;--tx:#e6e9ef;--mu:#98a2b3;--line:#2a3345;--ac:#ff9f43;--soft:#2a2116;--code:#0a0e17}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--ac)}
+nav{position:fixed;inset:0 auto 0 0;width:270px;overflow:auto;background:var(--card);border-right:1px solid var(--line);padding:18px}
+nav h1{font-size:17px;margin:0 0 12px}
+nav a{display:block;color:var(--tx);text-decoration:none;padding:4px 8px;border-radius:6px;font-size:14px}
+nav a:hover,nav a.on{background:var(--soft);color:var(--ac)}
+nav .g{margin:14px 8px 4px;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+input,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+#q{width:100%}
+.bar{height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .3s}
+.btns{display:flex;gap:6px;margin-top:10px}
+.btns button{font-size:13px}
+main{margin-left:270px;max-width:920px;padding:30px 28px 100px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:20px;scroll-margin-top:16px}
+h2{margin:0 0 10px;font-size:22px}
+h3{font-size:16px;margin:20px 0 6px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{position:relative;background:var(--code);color:#e6e9ef;padding:14px;border-radius:10px;overflow:auto;font:13px/1.55 ui-monospace,Menlo,monospace}
+pre button{position:absolute;top:8px;right:8px;font-size:12px;color:#e6e9ef;background:#2a3345;border:0;padding:3px 8px}
+.tip{border-left:4px solid var(--ac);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+.flow div{border:2px solid var(--ac);border-radius:10px;padding:8px 12px;font-size:14px;text-align:center}
+.flow span{color:var(--mu)}
+.done{display:inline-flex;gap:8px;align-items:center;margin-top:14px;font-size:14px;color:var(--mu);cursor:pointer}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.hide{display:none}
+#menu{display:none;position:fixed;top:10px;right:10px;z-index:2}
+@media(max-width:850px){nav{display:none;z-index:1}nav.open{display:block}#menu{display:block}main{margin:0;padding:56px 10px}section{padding:16px}}
+@media print{nav,#menu,pre button,.done{display:none!important}main{margin:0;max-width:none;padding:0}section{border:0;padding:0}section.hide{display:block}pre{white-space:pre-wrap;background:#f3f4f6;color:#000}:root,:root.dark{--bg:#fff;--card:#fff;--tx:#000;--line:#ccc;--soft:#f3f4f6;--ac:#a04f00}}
+</style>
+</head>
+<body>
+<button id="menu">☰</button>
+<nav>
+  <h1>☁️ My path to AWS</h1>
+  <input id="q" type="search" placeholder="Search…">
+  <div class="bar"><i id="bar"></i></div>
+  <small id="pct"></small>
+  <div class="btns"><button id="theme">🌓 Theme</button><button onclick="print()">🖨️ PDF</button></div>
+  <div id="toc"></div>
+</nav>
+
+<main>
+
+<section id="home" data-g="General" data-t="Home">
+<h2>My path to AWS certification</h2>
+<p>My personal study notes. First block: <b>containers</b>. Check each topic when you master it. Your progress is saved in this browser.</p>
+<div class="tbl"><table>
+<tr><th>Topic</th><th>Folder</th><th>Status</th></tr>
+<tr><td>Docker</td><td><code>container/docker</code></td><td>Basic concepts</td></tr>
+<tr><td>ECR</td><td><code>container/ECR</code></td><td>Essentials for ECS</td></tr>
+<tr><td>ECS with Fargate</td><td><code>container/ECS</code></td><td>Full course</td></tr>
+<tr><td>EKS</td><td><code>container/EKS</code></td><td>Pending</td></tr>
+</table></div>
+</section>
+
+<section id="docker" data-g="Docker" data-t="Images and containers">
+<h2>Docker: images and containers</h2>
+<p><a href="container/docker/index.html">Open the full Docker page →</a></p>
+<ul>
+<li><b>Image:</b> an immutable package with your code, the runtime and its dependencies. It is built from a <code>Dockerfile</code>. It is the "blueprint".</li>
+<li><b>Container:</b> a running image. It is an isolated process with its own file system, network and variables.</li>
+<li><b>Compared with a virtual machine:</b> a container does not include a full operating system; it shares the kernel. It starts in seconds and weighs megabytes, not gigabytes.</li>
+</ul>
+<div class="flow"><div>Dockerfile</div><span>→ build →</span><div>Image</div><span>→ run →</span><div>Container</div></div>
+<h3>Why you need an orchestrator</h3>
+<p>On your laptop, <code>docker run</code> is enough. In production you also need to:</p>
+<ol><li>Decide which machine runs each container.</li><li>Restart or replace it if it fails.</li><li>Keep N copies alive and spread traffic between them.</li><li>Deploy new versions without taking the service down.</li><li>Give it networking, credentials, secrets and a place for logs.</li></ol>
+</section>
+
+<section id="ecr" data-g="ECR" data-t="Image registry">
+<h2>ECR: where ECS images come from</h2>
+<p>ECS does not build or store images. It downloads them from a registry. On AWS this is usually <b>ECR</b> (Elastic Container Registry), a private Docker Hub inside your account.</p>
+<div class="tbl"><table>
+<tr><th>Concept</th><th>What it is</th><th>Example</th></tr>
+<tr><td>Registry</td><td>One per account and region</td><td><code>123456789012.dkr.ecr.us-east-1.amazonaws.com</code></td></tr>
+<tr><td>Repository</td><td>A "folder" per application, with all its versions</td><td><code>example-app</code></td></tr>
+<tr><td>Tag</td><td>A readable, mutable label</td><td><code>v1.5</code>, <code>latest</code></td></tr>
+<tr><td>Digest</td><td>Immutable hash of one exact image</td><td><code>sha256:3f9a…</code></td></tr>
+<tr><td>Full URI</td><td>What you put in the task definition</td><td><code>…amazonaws.com/example-app:v1.5</code></td></tr>
+</table></div>
+<ul>
+<li><b>Who pulls the image:</b> the execution role (<code>ecr:GetAuthorizationToken</code>, <code>ecr:BatchGetImage</code>, <code>ecr:GetDownloadUrlForLayer</code>).</li>
+<li><b>How:</b> the task needs a network path to ECR (NAT gateway or VPC endpoints). Without it you get <code>CannotPullContainerError</code>.</li>
+<li><b>Tags in production:</b> <code>latest</code> changes without warning. Use version tags, digests or immutable tags.</li>
+<li><b>Hygiene:</b> turn on image scanning and lifecycle policies.</li>
+</ul>
+<div class="tip">Never bake credentials into an image (<code>ENV AWS_ACCESS_KEY_ID=…</code> or a copied <code>credentials</code> file). Anyone who can pull the image gets them, and they stay in old versions.</div>
+</section>
+
+<section id="ecs" data-g="ECS with Fargate" data-t="1. What is ECS">
+<h2>1. What ECS is and what problem it solves</h2>
+<p><b>Amazon ECS</b> is AWS's container orchestrator. You say which container to run, how many copies, and with how much CPU, memory and permissions. ECS starts it, watches it, replaces it and deploys new versions. With <b>Fargate</b> you manage no servers.</p>
+<div class="tbl"><table>
+<tr><th>Aspect</th><th>ECS on EC2</th><th>ECS on Fargate</th></tr>
+<tr><td>Servers</td><td>You manage instances: size, patches, scaling</td><td>AWS manages them</td></tr>
+<tr><td>Billing</td><td>Per running instance, used or not</td><td>Per vCPU and memory of each task, per second</td></tr>
+<tr><td>Isolation</td><td>Several tasks share an instance</td><td>Each task has its own isolated environment</td></tr>
+<tr><td>Control</td><td>Full: instance type, GPU, agents</td><td>Less: no access to the host</td></tr>
+<tr><td>Best for</td><td>Large, steady workloads and special needs</td><td>Most APIs, workers and jobs; small teams</td></tr>
+</table></div>
+<div class="tip"><b>ECS vs. EKS:</b> EKS is managed Kubernetes. It does the same job with more parts and more complexity. ECS is simpler and better integrated with AWS.</div>
+</section>
+
+<section id="map" data-g="ECS with Fargate" data-t="2. The big picture">
+<h2>2. The big picture: how the pieces fit</h2>
+<p>The image lives in ECR, the task definition says how to run it, the service keeps N tasks alive inside a cluster, and each task runs in your VPC with its own roles, network and logs.</p>
+<div class="flow"><div>Client</div><span>→</span><div>Load balancer</div><span>→</span><div>Tasks (service)</div><span>→</span><div>CloudWatch Logs</div></div>
+<div class="flow"><div>ECR (image)</div><span>→</span><div>Task definition</div><span>→</span><div>Service</div><span>→</span><div>Tasks</div></div>
+<div class="tip"><b>Analogy:</b> the task definition is the recipe, each task is a served dish, the service is the rule "there must always be 2 dishes on the counter", the cluster is the kitchen, and Fargate is a rented kitchen where you never maintain the stoves.</div>
+</section>
+
+<section id="cluster" data-g="ECS with Fargate" data-t="4. Cluster">
+<h2>4. Cluster</h2>
+<p>A logical group of tasks and services. With Fargate it contains no machines. (Section 3, images, is in <a href="#ecr">ECR</a>.)</p>
+<ul>
+<li><b>Contains:</b> services, standalone tasks and capacity providers (<code>FARGATE</code>, <code>FARGATE_SPOT</code>).</li>
+<li><b>Does not contain:</b> networking. You choose VPC and subnets per service or task.</li>
+<li><b>Cost:</b> an empty cluster is free.</li>
+<li><b>Organization:</b> usually one per environment (<code>app-dev</code>, <code>app-prod</code>) or per business domain.</li>
+<li><b>Useful settings:</b> Container Insights and a default capacity provider strategy.</li>
+</ul>
+<p>Console: ECS → Clusters → your cluster (Services, Tasks, Infrastructure, Metrics, Scheduled tasks).</p>
+</section>
+
+<section id="fargate" data-g="ECS with Fargate" data-t="5. Fargate in detail">
+<h2>5. Fargate in detail</h2>
+<h3>Capacity providers</h3>
+<ul>
+<li><code>FARGATE</code>: normal capacity, not interrupted.</li>
+<li><code>FARGATE_SPOT</code>: up to 70% discount. AWS can take it back (SIGTERM with about 2 minutes of notice). Good for dev, retryable batch jobs and fault-tolerant workers.</li>
+<li><b>Mixed:</b> <code>base: 1</code> on FARGATE and <code>weight 1:3</code> between FARGATE and SPOT for the rest.</li>
+</ul>
+<h3>Valid CPU and memory combinations</h3>
+<div class="tbl"><table>
+<tr><th>CPU units</th><th>vCPU</th><th>Allowed memory</th></tr>
+<tr><td>256</td><td>0.25</td><td>0.5, 1 or 2 GB</td></tr>
+<tr><td>512</td><td>0.5</td><td>1 to 4 GB</td></tr>
+<tr><td>1024</td><td>1</td><td>2 to 8 GB, steps of 1</td></tr>
+<tr><td>2048</td><td>2</td><td>4 to 16 GB, steps of 1</td></tr>
+<tr><td>4096</td><td>4</td><td>8 to 30 GB, steps of 1</td></tr>
+<tr><td>8192</td><td>8</td><td>16 to 60 GB, steps of 4</td></tr>
+<tr><td>16384</td><td>16</td><td>32 to 120 GB, steps of 8</td></tr>
+<tr><td>32768</td><td>32</td><td>60, 120 or 244 GB</td></tr>
+</table></div>
+<ul>
+<li><b>Architecture:</b> <code>X86_64</code> or <code>ARM64</code>. ARM is about 20% cheaper, but the image must be built for ARM.</li>
+<li><b>Ephemeral disk:</b> 20 GB free, deleted with the task. Expand it with <code>ephemeralStorage.sizeInGiB</code>. For data that must survive: S3 or EFS.</li>
+<li><b>Platform version:</b> use <code>LATEST</code> (today 1.4.0 on Linux).</li>
+<li><b>Not allowed:</b> SSH to the host, privileged mode or daemon mode. To debug, use ECS Exec.</li>
+</ul>
+</section>
+
+<section id="taskdef" data-g="ECS with Fargate" data-t="6. Task definition">
+<h2>6. Task definition: the template</h2>
+<p>The blueprint of a task. It runs nothing by itself. It is identified by <code>family:revision</code>, and revisions are immutable. It can have several containers that share networking (<code>localhost</code>) and volumes.</p>
+<pre>{
+  "family": "example-api",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": { "cpuArchitecture": "ARM64", "operatingSystemFamily": "LINUX" },
+  "executionRoleArn": "arn:aws:iam::123456789012:role/example-api-execution",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/example-api-task",
+  "containerDefinitions": [{
+    "name": "api",
+    "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/example-api:v1.5",
+    "essential": true,
+    "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+    "environment": [{ "name": "ENV", "value": "dev" }],
+    "secrets": [{ "name": "DB_PASSWORD", "valueFrom": "arn:aws:secretsmanager:us-east-1:123456789012:secret:db-pass" }],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/example-api",
+        "awslogs-region": "us-east-1",
+        "awslogs-stream-prefix": "api"
+      }
+    },
+    "healthCheck": {
+      "command": ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"],
+      "interval": 30, "timeout": 5, "retries": 3, "startPeriod": 60
+    }
+  }]
+}</pre>
+<h3>Task-level fields</h3>
+<div class="tbl"><table>
+<tr><th>Field</th><th>What it defines</th><th>In Fargate</th></tr>
+<tr><td><code>family</code></td><td>Template name</td><td>Required</td></tr>
+<tr><td><code>requiresCompatibilities</code></td><td>Where it can run</td><td><code>["FARGATE"]</code></td></tr>
+<tr><td><code>networkMode</code></td><td>How it gets networking</td><td>Always <code>awsvpc</code></td></tr>
+<tr><td><code>cpu</code> / <code>memory</code></td><td>Total resources</td><td>Required (section 5)</td></tr>
+<tr><td><code>runtimePlatform</code></td><td>OS and architecture</td><td>LINUX + X86_64 or ARM64</td></tr>
+<tr><td><code>executionRoleArn</code></td><td>Role ECS uses to prepare the task</td><td>For private ECR, logs and secrets</td></tr>
+<tr><td><code>taskRoleArn</code></td><td>Role your code uses</td><td>Replaces AKIA access keys</td></tr>
+<tr><td><code>ephemeralStorage</code>, <code>volumes</code></td><td>Extra disk, volumes or EFS</td><td>Optional</td></tr>
+</table></div>
+<h3>Container fields</h3>
+<div class="tbl"><table>
+<tr><th>Field</th><th>What it defines</th></tr>
+<tr><td><code>name</code></td><td>Name inside the task (used by the load balancer)</td></tr>
+<tr><td><code>image</code></td><td>URI, ideally with a version tag or digest</td></tr>
+<tr><td><code>essential</code></td><td>If true and it dies, the whole task stops</td></tr>
+<tr><td><code>portMappings</code></td><td>Ports; in awsvpc the host port is the same</td></tr>
+<tr><td><code>command</code> / <code>entryPoint</code></td><td>Override CMD / ENTRYPOINT</td></tr>
+<tr><td><code>environment</code></td><td>Plain-text variables</td></tr>
+<tr><td><code>secrets</code></td><td>Variables from Secrets Manager or Parameter Store</td></tr>
+<tr><td><code>logConfiguration</code></td><td>Where stdout/stderr goes</td></tr>
+<tr><td><code>healthCheck</code></td><td>Command that checks if it is healthy</td></tr>
+<tr><td><code>cpu</code>/<code>memory</code>/<code>memoryReservation</code></td><td>Split between containers (optional)</td></tr>
+<tr><td><code>dependsOn</code></td><td>Startup order</td></tr>
+</table></div>
+<div class="tip">Version your task definition as code (Terraform, CDK or JSON in the repo).</div>
+</section>
+
+<section id="task" data-g="ECS with Fargate" data-t="7. Task">
+<h2>7. Task: the running instance</h2>
+<p>A real execution of a task definition, with its own IP, CPU and memory. A <b>service</b> launches permanent tasks. <b>RunTask</b> launches standalone ones (batch jobs, migrations) from the console, CLI, EventBridge Scheduler or Step Functions (<code>ecs:runTask.sync</code>).</p>
+<h3>Lifecycle (<code>lastStatus</code>)</h3>
+<ol>
+<li><b>PROVISIONING:</b> reserves capacity and creates the network interface (ENI).</li>
+<li><b>PENDING:</b> pulls the image and reads secrets. Most network and permission problems fail here.</li>
+<li><b>ACTIVATING:</b> registers with the load balancer or service discovery.</li>
+<li><b>RUNNING:</b> containers are running.</li>
+<li><b>DEACTIVATING:</b> deregisters and drains connections.</li>
+<li><b>STOPPING:</b> SIGTERM; after <code>stopTimeout</code> (30 s), SIGKILL.</li>
+<li><b>DEPROVISIONING:</b> releases the ENI and capacity.</li>
+<li><b>STOPPED:</b> visible in the console for about one hour, with its reason.</li>
+</ol>
+<h3>Why it stopped (exit code)</h3>
+<div class="tbl"><table>
+<tr><th>Code</th><th>Usual meaning</th></tr>
+<tr><td>0</td><td>Finished correctly</td></tr>
+<tr><td>1</td><td>Application error; check the logs</td></tr>
+<tr><td>137</td><td>SIGKILL: usually out of memory (OOM) or no answer to SIGTERM</td></tr>
+<tr><td>139</td><td>Segmentation fault</td></tr>
+<tr><td>143</td><td>Received SIGTERM and exited (normal stop or Spot)</td></tr>
+</table></div>
+<p>Common <b>Stopped reasons</b>: <code>Essential container in task exited</code>, <code>Task failed ELB health checks</code>, <code>CannotPullContainerError</code>, <code>ResourceInitializationError</code>.</p>
+<div class="tip">Make your app handle SIGTERM, so deployments and Spot interruptions do not cut requests in half.</div>
+</section>
+
+<section id="service" data-g="ECS with Fargate" data-t="8. Service">
+<h2>8. Service: the supervisor</h2>
+<p>It keeps N tasks alive, connects them to the load balancer and deploys versions. <code>desiredCount</code>: if fewer tasks are running, it launches more; with 0 it stops them all, but the service still exists (useful to turn off dev). If a task keeps failing, ECS spaces out the retries (see the Events tab).</p>
+<h3>Rolling update</h3>
+<div class="tbl"><table>
+<tr><th>Parameter</th><th>Controls</th><th>With desiredCount 4</th></tr>
+<tr><td><code>minimumHealthyPercent</code></td><td>Minimum healthy tasks</td><td>100% → never below 4</td></tr>
+<tr><td><code>maximumPercent</code></td><td>Maximum tasks (old + new)</td><td>200% → up to 8</td></tr>
+</table></div>
+<ul>
+<li><b>100/200:</b> zero downtime, paying double for a few minutes.</li>
+<li><b>Circuit breaker:</b> with rollback, it returns to the previous revision automatically. Always turn it on.</li>
+<li><b>Blue/green:</b> native support (since 2025); you can roll back immediately.</li>
+<li><b>Force new deployment:</b> relaunches the same revision.</li>
+</ul>
+<h3>Load balancer</h3>
+<p>The service registers each task in a target group of type <code>ip</code>. Tasks that fail health checks are replaced. If your app starts slowly, increase <code>healthCheckGracePeriodSeconds</code>.</p>
+<h3>Auto scaling</h3>
+<ul><li><b>Target tracking:</b> "keep average CPU at 60%".</li><li><b>Step scaling:</b> thresholds from CloudWatch alarms.</li><li><b>Scheduled:</b> by time (minimum 0 at night in dev).</li></ul>
+<p>Service-to-service communication: <b>Service Connect</b> or <b>Cloud Map</b> (internal DNS, for example <code>orders.app.local</code>).</p>
+<div class="tbl"><table>
+<tr><th></th><th>Service</th><th>Standalone task</th></tr>
+<tr><td>Duration</td><td>Indefinite</td><td>Until it finishes</td></tr>
+<tr><td>If it dies</td><td>It is replaced</td><td>It stays dead</td></tr>
+<tr><td>Load balancer</td><td>Yes</td><td>No</td></tr>
+<tr><td>Typical use</td><td>API, web, queue worker</td><td>Batch, migration, scheduled job</td></tr>
+</table></div>
+</section>
+
+<section id="network" data-g="ECS with Fargate" data-t="9. Networking">
+<h2>9. Networking</h2>
+<p>Each task has its own ENI, private IP and security group (<code>awsvpc</code> mode, the only one in Fargate). You set subnets, security groups and <code>assignPublicIp</code> on the service or <code>run-task</code>. Use at least two Availability Zones.</p>
+<div class="flow"><div>User</div><span>→</span><div>ALB<br><small>public subnet</small></div><span>→</span><div>Task<br><small>private subnet</small></div><span>→</span><div>NAT / Endpoints</div></div>
+<div class="tbl"><table>
+<tr><th></th><th>Public subnet</th><th>Private subnet</th></tr>
+<tr><td>Route to internet</td><td>Internet gateway</td><td>NAT gateway or none</td></tr>
+<tr><td><code>assignPublicIp</code></td><td>ENABLED</td><td>DISABLED</td></tr>
+<tr><td>Use</td><td>ALB, NAT; tasks only in dev</td><td>Production tasks</td></tr>
+</table></div>
+<p><b>Security groups:</b> the ALB group allows 443/80 from the internet. The task group allows the app port <b>only from the ALB security group</b>.</p>
+<div class="tbl"><table>
+<tr><th></th><th>NAT gateway</th><th>VPC endpoints</th></tr>
+<tr><td>Reaches</td><td>Internet and AWS APIs</td><td>Only services with an endpoint</td></tr>
+<tr><td>Cost</td><td>~$32 USD/month per AZ</td><td>~$7 USD/month per endpoint per AZ (S3 gateway is free)</td></tr>
+<tr><td>Security</td><td>Traffic leaves the VPC</td><td>Traffic stays inside the AWS network</td></tr>
+<tr><td>When</td><td>You call external APIs</td><td>Closed environments or to save NAT traffic</td></tr>
+</table></div>
+<p><b>Minimum endpoints without NAT:</b> <code>ecr.api</code>, <code>ecr.dkr</code>, S3 (gateway), <code>logs</code> and, if needed, <code>secretsmanager</code>, <code>ssm</code>, <code>ssmmessages</code>.</p>
+<p><b>Load balancer:</b> ALB for HTTP/HTTPS, NLB for TCP/UDP. One ALB can serve several services using path (<code>/api/*</code>) or host rules.</p>
+</section>
+
+<section id="iam" data-g="ECS with Fargate" data-t="10. IAM: the two roles">
+<h2>10. IAM: execution role and task role</h2>
+<div class="tbl"><table>
+<tr><th></th><th>Execution role</th><th>Task role</th></tr>
+<tr><td>Who uses it</td><td>ECS / Fargate</td><td>Your application</td></tr>
+<tr><td>When</td><td>Before and around your app</td><td>While it runs</td></tr>
+<tr><td>Typical permissions</td><td><code>ecr:*</code> pull actions, <code>logs:CreateLogStream</code>, <code>logs:PutLogEvents</code>, <code>secretsmanager:GetSecretValue</code></td><td>What the app needs (<code>s3:GetObject</code>, <code>sqs:SendMessage</code>…)</td></tr>
+<tr><td>Base policy</td><td><code>AmazonECSTaskExecutionRolePolicy</code></td><td>Custom, least privilege</td></tr>
+<tr><td>If a permission is missing</td><td>The task does not start</td><td>Your code gets <code>AccessDenied</code></td></tr>
+</table></div>
+<h3>How task role credentials reach the container</h3>
+<ol><li>The trust policy lets <code>ecs-tasks.amazonaws.com</code> assume the role.</li><li>ECS serves temporary credentials at <code>169.254.170.2</code>.</li><li>It injects <code>AWS_CONTAINER_CREDENTIALS_RELATIVE_URI</code>.</li><li>The SDK (boto3) detects it automatically.</li><li>Credentials expire and renew automatically.</li></ol>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": { "Service": "ecs-tasks.amazonaws.com" },
+    "Action": "sts:AssumeRole",
+    "Condition": { "StringEquals": { "aws:SourceAccount": "123456789012" } }
+  }]
+}</pre>
+<p><code>aws:SourceAccount</code> prevents the <i>confused deputy</i> problem.</p>
+<div class="tip"><b>Why an AKIA key "wins":</b> boto3 uses the first credentials it finds. If there are keys in your code or in <code>AWS_ACCESS_KEY_ID</code>, it never reaches the task role.</div>
+<h3>Moving from access keys to a task role</h3>
+<ol><li>Find what the key does today (CloudTrail, IAM Access Analyzer).</li><li>Give those permissions to the task role.</li><li>Remove the key from the code, the task definition and the image.</li><li>Deploy and confirm in CloudTrail.</li><li>Deactivate the key, wait, then delete it.</li></ol>
+<p><b>Best practices:</b> one task role per app; limit which secrets the execution role can read; never use <code>"Resource": "*"</code> with write actions.</p>
+</section>
+
+<section id="secrets" data-g="ECS with Fargate" data-t="11. Config and secrets">
+<h2>11. Configuration and secrets</h2>
+<div class="tbl"><table>
+<tr><th></th><th><code>environment</code></th><th><code>secrets</code></th></tr>
+<tr><td>Where the value lives</td><td>Task definition</td><td>Secrets Manager or Parameter Store</td></tr>
+<tr><td>Visible in console</td><td>Yes, plain text</td><td>Only the ARN</td></tr>
+<tr><td>Who reads it</td><td>Already written there</td><td>The execution role at startup</td></tr>
+<tr><td>Use for</td><td><code>ENV=dev</code>, URLs, flags</td><td>Passwords, tokens, API keys</td></tr>
+</table></div>
+<ul>
+<li>The secret is read only at startup. After rotating it, force a new deployment.</li>
+<li>Read one key from a JSON secret: <code>&lt;ARN&gt;:password::</code></li>
+<li>Permissions: <code>secretsmanager:GetSecretValue</code> (or <code>ssm:GetParameters</code>), plus <code>kms:Decrypt</code> with your own KMS key.</li>
+<li>Alternative: read it at runtime with the SDK, using the task role.</li>
+<li>Do not store keys to call AWS services. Use the task role.</li>
+</ul>
+</section>
+
+<section id="debug" data-g="ECS with Fargate" data-t="12. Observability">
+<h2>12. Observability and debugging</h2>
+<p>Check in this order: service events, stopped reason, logs and CloudTrail.</p>
+<div class="tbl"><table>
+<tr><th>Tool</th><th>What it tells you</th><th>Where</th></tr>
+<tr><td>Events</td><td>What ECS is doing</td><td>Service → Events</td></tr>
+<tr><td>Stopped reason + exit code</td><td>Why a task died</td><td>Tasks → Stopped filter</td></tr>
+<tr><td>CloudWatch Logs</td><td>stdout/stderr</td><td>Log groups <code>/ecs/&lt;app&gt;</code></td></tr>
+<tr><td>Container Insights</td><td>CPU, memory, network (extra cost)</td><td>CloudWatch</td></tr>
+<tr><td>Basic metrics</td><td>CPU and memory, free</td><td>Service → Metrics</td></tr>
+<tr><td>ECS Exec</td><td>A terminal inside the container</td><td>CLI</td></tr>
+<tr><td>CloudTrail</td><td>Who changed what</td><td>Event history</td></tr>
+</table></div>
+<h3>ECS Exec: the "SSH" of Fargate</h3>
+<pre>aws ecs execute-command \
+  --cluster app-dev \
+  --task &lt;task-id&gt; \
+  --container api \
+  --interactive \
+  --command "/bin/sh"</pre>
+<p>It requires <code>enableExecuteCommand: true</code>, <code>ssmmessages:*</code> permissions on the task role and the Session Manager plugin.</p>
+<p><b>Logs:</b> one log group per app with a retention period, JSON format, and FireLens for multiple destinations.</p>
+</section>
+
+<section id="costs" data-g="ECS with Fargate" data-t="13. Costs + calculator">
+<h2>13. Costs</h2>
+<p>You pay for vCPU and memory per second, starting when the image pull begins (1 minute minimum on Linux).</p>
+<div class="tbl"><table>
+<tr><th>Architecture</th><th>vCPU-hour</th><th>GB-hour</th></tr>
+<tr><td>Linux x86</td><td>~$0.0405</td><td>~$0.0044</td></tr>
+<tr><td>Linux ARM</td><td>~$0.0324</td><td>~$0.0036</td></tr>
+</table></div>
+<h3>🧮 Compute calculator (USD per month)</h3>
+<p class="flow">
+<select id="arch" aria-label="Architecture"><option value="0.0405,0.0044">x86</option><option value="0.0324,0.0036">ARM</option></select>
+<label>vCPU <input id="cpu" type="number" value="0.5" min="0.25" step="0.25" style="width:6em"></label>
+<label>GB <input id="mem" type="number" value="1" min="0.5" step="0.5" style="width:6em"></label>
+<label>Tasks <input id="n" type="number" value="1" min="0" style="width:6em"></label>
+<label>Hours <input id="h" type="number" value="720" min="0" style="width:6em"></label>
+<b id="cost"></b></p>
+<p><small>Approximate us-east-1 prices, without Spot. The calculator does not check valid CPU/memory combinations. Verify with the official AWS Pricing Calculator.</small></p>
+<h3>Charges even when tasks are off</h3>
+<div class="tbl"><table>
+<tr><th>Resource</th><th>Order of magnitude</th></tr>
+<tr><td>Application Load Balancer</td><td>~$16/month + usage (LCU)</td></tr>
+<tr><td>NAT gateway</td><td>~$32/month per AZ + data</td></tr>
+<tr><td>VPC interface endpoints</td><td>~$7/month per endpoint per AZ + GB</td></tr>
+<tr><td>Public IPv4</td><td>~$3.6/month per IP</td></tr>
+<tr><td>CloudWatch Logs, Container Insights, ECR</td><td>Depends on volume</td></tr>
+</table></div>
+<h3>How to lower the bill</h3>
+<ol><li>Size tasks using real metrics.</li><li>Use ARM (about 20% less).</li><li>Use Spot for dev and batch.</li><li>Turn off dev outside work hours and share the ALB.</li><li>Set log retention and ECR lifecycle policies.</li><li>Use Compute Savings Plans.</li><li>Use tags and Cost Explorer.</li></ol>
+</section>
+
+<section id="deploy" data-g="ECS with Fargate" data-t="14. Deployment">
+<h2>14. The full deployment flow</h2>
+<div class="flow"><div>Build</div><span>→</span><div>Push to ECR</div><span>→</span><div>New revision</div><span>→</span><div>Update service</div><span>→</span><div>Verify</div></div>
+<pre># 1. Build
+docker build --platform linux/arm64 -t example-api:v1.6 .
+
+# 2. Log in to ECR (token valid for 12 h)
+aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 123456789012.dkr.ecr.us-east-1.amazonaws.com
+
+# 3. Tag and push
+docker tag example-api:v1.6 123456789012.dkr.ecr.us-east-1.amazonaws.com/example-api:v1.6
+docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/example-api:v1.6
+
+# 4. Register a new revision
+aws ecs register-task-definition --cli-input-json file://taskdef.json
+
+# 5. Update the service
+aws ecs update-service --cluster app-dev --service example-api --task-definition example-api:8</pre>
+<p>6. ECS does the rolling update. 7. Check Events until you see <code>has reached a steady state</code>, then check the logs. For batch jobs, replace step 5 with <code>aws ecs run-task</code>.</p>
+<div class="tip"><b>Golden rule:</b> every deployment must be reproducible from the repository.</div>
+</section>
+
+<section id="errors" data-g="ECS with Fargate" data-t="15. Common errors">
+<h2>15. Common errors</h2>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Likely cause</th><th>What to check</th></tr>
+<tr><td><code>CannotPullContainerError</code></td><td>No path to ECR or no permission</td><td>NAT/endpoints, <code>assignPublicIp</code>, permissions, the tag exists</td></tr>
+<tr><td><code>ResourceInitializationError</code></td><td>Cannot read secrets or create logs</td><td>Execution role permissions; endpoints</td></tr>
+<tr><td><code>Essential container in task exited</code></td><td>The app crashed</td><td>Logs and exit code</td></tr>
+<tr><td>Exit 137 / OOM</td><td>Out of memory</td><td>Increase memory, look for leaks</td></tr>
+<tr><td><code>Task failed ELB health checks</code></td><td>No healthy response</td><td>Path, port, security group, grace period</td></tr>
+<tr><td>Restart loop</td><td>Fails on startup</td><td>Events; circuit breaker</td></tr>
+<tr><td><code>AccessDenied</code></td><td>Task role lacks a permission</td><td>Policy and CloudTrail</td></tr>
+<tr><td>Unexpected permissions</td><td>Keys in environment variables</td><td><code>AWS_ACCESS_KEY_ID</code> (section 10)</td></tr>
+<tr><td>PENDING for a long time</td><td>Large image or slow network</td><td>Image size, endpoints</td></tr>
+<tr><td>No Spot capacity</td><td>AWS has no spare capacity</td><td>Keep a base on FARGATE</td></tr>
+<tr><td><code>execute-command</code> fails</td><td>Not enabled or missing permissions</td><td><code>enableExecuteCommand</code>, <code>ssmmessages</code>, plugin</td></tr>
+</table></div>
+<div class="tip"><b>Diagnosis:</b> Never reached RUNNING? Check network, execution role or image. Died? Check your app. ALB removes it? Check health checks and security groups. Fails calling AWS? Check the task role.</div>
+</section>
+
+<section id="glossary" data-g="Review" data-t="Glossary">
+<h2>Glossary</h2>
+<div class="tbl"><table>
+<tr><th>Term</th><th>In one line</th></tr>
+<tr><td>ECS</td><td>AWS container orchestrator</td></tr>
+<tr><td>Fargate</td><td>Serverless compute; billed per vCPU and GB per second</td></tr>
+<tr><td>Cluster</td><td>Logical group</td></tr>
+<tr><td>Task definition</td><td>Versioned template</td></tr>
+<tr><td>Revision</td><td>Immutable version (<code>family:N</code>)</td></tr>
+<tr><td>Task</td><td>Running instance</td></tr>
+<tr><td>Service</td><td>Keeps N tasks running and deploys</td></tr>
+<tr><td>desiredCount</td><td>Number of tasks to keep</td></tr>
+<tr><td>Capacity provider</td><td>FARGATE or FARGATE_SPOT</td></tr>
+<tr><td>awsvpc / ENI</td><td>Each task has its own network interface and private IP</td></tr>
+<tr><td>Execution role</td><td>For ECS: image, secrets, logs</td></tr>
+<tr><td>Task role</td><td>For your code</td></tr>
+<tr><td>Target group</td><td>Load balancer destinations (type <code>ip</code>)</td></tr>
+<tr><td>Circuit breaker</td><td>Rolls back failed deployments</td></tr>
+<tr><td>ECS Exec</td><td>Terminal in a container</td></tr>
+<tr><td>Container Insights</td><td>Detailed metrics</td></tr>
+<tr><td>RunTask</td><td>Standalone task, no service</td></tr>
+</table></div>
+</section>
+
+<section id="quiz" data-g="Review" data-t="Self-test">
+<h2>Self-test</h2>
+<p>Answer before you open each question.</p>
+<details><summary>1. You changed an environment variable. Why do tasks still have the old value?</summary><p>A new revision was created. You must update the service to use it.</p></details>
+<details><summary>2. A task in a private subnet fails with CannotPullContainerError. What is missing?</summary><p>A NAT gateway, or the <code>ecr.api</code>, <code>ecr.dkr</code> and S3 endpoints. Or execution role permissions.</p></details>
+<details><summary>3. AccessDenied when writing to S3. Which role do you check?</summary><p>The task role.</p></details>
+<details><summary>4. desiredCount 4, minimum 50%, maximum 100%. How does it deploy?</summary><p>It stops 2 old tasks, starts 2 new ones, and repeats. It never goes above 4 and can have only 2 healthy tasks.</p></details>
+<details><summary>5. Exit code 137. What do you suspect first?</summary><p>Out of memory, or the app did not answer SIGTERM in time.</p></details>
+<details><summary>6. Why does a service with desiredCount 0 still cost money?</summary><p>The ALB, NAT gateway, endpoints and logs still exist.</p></details>
+<details><summary>7. When do you use a standalone task instead of a service?</summary><p>For work that ends: batch, migrations, scheduled jobs or Step Functions steps.</p></details>
+<details><summary>8. An image has ENV AWS_ACCESS_KEY_ID. What is the problem and the fix?</summary><p>Anyone who can pull it gets the key, and boto3 uses it before the task role. Remove it, give permissions to the task role, rebuild, then deactivate and delete the key.</p></details>
+</section>
+
+<section id="eks" data-g="EKS" data-t="Pending">
+<h2>EKS (pending)</h2>
+<p>Kubernetes managed by AWS. Topics to study: control plane, node groups, Fargate profiles, pods, deployments, services and IRSA / Pod Identity.</p>
+</section>
+
+</main>
+
+<script>
+const $=s=>document.querySelector(s), all=[...document.querySelectorAll('section')];
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const done=new Set(JSON.parse(store.get('aws-done')||'[]'));
+let group='';
+for(const s of all){
+  if(s.dataset.g!==group){group=s.dataset.g;$('#toc').insertAdjacentHTML('beforeend',`<div class="g">${group}</div>`)}
+  $('#toc').insertAdjacentHTML('beforeend',`<a href="#${s.id}" data-t="${s.dataset.t}">${s.dataset.t}</a>`);
+  if(['home','eks'].includes(s.id))continue;
+  s.insertAdjacentHTML('beforeend','<label class="done"><input type="checkbox"> I master this topic</label>');
+  const c=s.querySelector('.done input');
+  c.checked=done.has(s.id);
+  c.onchange=()=>{c.checked?done.add(s.id):done.delete(s.id);store.set('aws-done',JSON.stringify([...done]));progress()};
+}
+const links=[...document.querySelectorAll('#toc a')];
+function progress(){
+  const total=document.querySelectorAll('.done').length;
+  const n=document.querySelectorAll('.done input:checked').length;
+  $('#bar').style.width=100*n/total+'%';
+  $('#pct').textContent=`${n} of ${total} topics mastered`;
+  for(const a of links)a.textContent=(done.has(a.hash.slice(1))?'✓ ':'')+a.dataset.t;
+}
+progress();
+$('#q').oninput=e=>{const q=e.target.value.toLowerCase();for(const s of all)s.classList.toggle('hide',!s.textContent.toLowerCase().includes(q))};
+if(store.get('aws-theme')==='dark')document.documentElement.classList.add('dark');
+$('#theme').onclick=()=>store.set('aws-theme',document.documentElement.classList.toggle('dark')?'dark':'light');
+$('#menu').onclick=()=>$('nav').classList.toggle('open');
+$('#toc').onclick=()=>$('nav').classList.remove('open');
+for(const p of document.querySelectorAll('pre')){
+  const code=p.textContent, b=document.createElement('button');
+  b.textContent='Copy';
+  b.onclick=()=>navigator.clipboard.writeText(code).then(()=>b.textContent='✓ Copied');
+  p.append(b);
+}
+function cost(){
+  const [v,g]=$('#arch').value.split(',').map(Number);
+  $('#cost').textContent='≈ $'+((v*$('#cpu').value+g*$('#mem').value)*$('#n').value*$('#h').value).toFixed(2);
+}
+for(const id of ['arch','cpu','mem','n','h'])$('#'+id).oninput=cost;
+cost();
+const spy=new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting)
+    for(const a of links)a.classList.toggle('on',a.hash==='#'+e.target.id);
+},{rootMargin:'0px 0px -75% 0px'});
+all.forEach(s=>spy.observe(s));
+let closed=[];
+addEventListener('beforeprint',()=>{closed=[...document.querySelectorAll('details:not([open])')];closed.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+</script>
+</body>
+</html>

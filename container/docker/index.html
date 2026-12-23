@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker</title>
+<style>
+:root{--bg:#eef6fd;--card:#fff;--tx:#10243a;--mu:#5b7188;--line:#d3e4f3;--blue:#1d63ed;--navy:#00245d;--soft:#e5f0ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:34px 20px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header a{color:#cfe2ff;font-size:14px}
+header h1{margin:10px 0 4px;font-size:34px}
+header p{margin:0;opacity:.9}
+main{max-width:860px;margin:-32px auto 0;padding:0 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 6px 20px #00245d14}
+h2{margin:0 0 10px;font-size:21px;color:var(--navy)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0b1a33;color:#e6efff;padding:14px;border-radius:10px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace}
+.tip{border-left:4px solid var(--blue);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+a{color:var(--blue)}
+
+.dia{display:grid;grid-template-columns:1fr auto 1.5fr auto 1fr;gap:10px;align-items:center}
+.zone{border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.zone>small{color:var(--mu);font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em;text-align:center}
+.node{font:inherit;color:var(--tx);background:var(--card);border:2px solid var(--blue);border-radius:10px;padding:10px 6px;cursor:pointer;text-decoration:none;text-align:center;display:block;transition:.15s}
+.node:hover,.node:focus-visible,.node.on{background:var(--blue);color:#fff;transform:translateY(-2px)}
+.arrow{text-align:center;color:var(--blue);font-size:13px;font-weight:700}
+#info{margin-top:14px;background:var(--soft);border-radius:10px;padding:12px 14px;min-height:56px}
+@media(max-width:700px){.dia{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="../../index.html">← My path to AWS</a><h1>🐳 Docker</h1><p>Package it once, run it anywhere</p></div></header>
+<main>
+
+<section class="card">
+<h2>1. Introduction: what is Docker?</h2>
+<p><b>Docker</b> is a tool to package an application with everything it needs (code, runtime, libraries and settings) and run it the same way on any machine that has a container engine.</p>
+<p>It solves the classic problem <i>"it works on my machine"</i>: you do not ship only the code, you ship the environment too.</p>
+<div class="tip"><b>In one line:</b> build once, run anywhere (for the same CPU architecture, or with a multi-architecture image).</div>
+</section>
+
+<section class="card">
+<h2>2. How the pieces connect</h2>
+<p>Click a block to learn what it does. <b>Dockerfile ↗</b> opens its own page.</p>
+<div class="dia">
+  <div class="zone"><small>You</small>
+    <a class="node" href="dockerfile.html">📄 Dockerfile ↗</a>
+    <button class="node" data-k="cli">⌨️ Docker CLI</button>
+  </div>
+  <div class="arrow">commands<br>→</div>
+  <div class="zone"><small>Docker host</small>
+    <button class="node" data-k="daemon">⚙️ Daemon (dockerd)</button>
+    <button class="node" data-k="image">📦 Image</button>
+    <button class="node" data-k="container">🐳 Container</button>
+    <button class="node" data-k="volume">💾 Volume</button>
+    <button class="node" data-k="network">🔌 Network</button>
+  </div>
+  <div class="arrow">push / pull<br>⇄</div>
+  <div class="zone"><small>Remote</small>
+    <button class="node" data-k="registry">🗄️ Registry</button>
+  </div>
+</div>
+<div id="info" aria-live="polite">👆 Select a block.</div>
+</section>
+
+<section class="card">
+<h2>3. Key concepts</h2>
+<table>
+<tr><th>Concept</th><th>Meaning</th></tr>
+<tr><td>Dockerfile</td><td>A text file with the steps to build an image</td></tr>
+<tr><td>Image</td><td>A read-only template, made of layers</td></tr>
+<tr><td>Container</td><td>A running (or stopped) instance of an image</td></tr>
+<tr><td>Registry</td><td>A store for images: Docker Hub, Amazon ECR</td></tr>
+<tr><td>Volume</td><td>Data that survives when the container is removed</td></tr>
+<tr><td>Network</td><td>How containers talk to each other and to the outside</td></tr>
+<tr><td>Docker Compose</td><td>A YAML file to run several containers together</td></tr>
+</table>
+</section>
+
+<section class="card">
+<h2>4. Notes</h2>
+<h3>Container vs. virtual machine</h3>
+<table>
+<tr><th></th><th>Container</th><th>Virtual machine</th></tr>
+<tr><td>Operating system</td><td>Shares the host kernel</td><td>Has its own full OS</td></tr>
+<tr><td>Startup</td><td>Seconds or less</td><td>Usually minutes or tens of seconds</td></tr>
+<tr><td>Size</td><td>Usually megabytes</td><td>Usually gigabytes</td></tr>
+</table>
+<p>On macOS and Windows, Docker Desktop normally runs Linux containers inside a small virtual machine.</p>
+<h3>Commands to remember</h3>
+<pre>docker build -t my-app:1.0 .            # create an image
+docker run -d -p 8080:8080 my-app:1.0   # start a container
+docker ps                               # list running containers
+docker logs &lt;container&gt;                 # read its output
+docker exec -it &lt;container&gt; sh          # open a shell inside
+docker stop &lt;container&gt;                 # stop it
+docker images                           # list local images</pre>
+<div class="tip"><b>Link with AWS:</b> you build the image with Docker, store it in <b>ECR</b>, and run it with <b>ECS</b> or <b>EKS</b>.</div>
+</section>
+
+<section class="card">
+<h2>5. My notes</h2>
+<p><i>Write here what you learn, in your own words.</i></p>
+<ul><li>…</li></ul>
+</section>
+
+</main>
+<script>
+const info = {
+  cli: ['Docker CLI', 'The <code>docker</code> command you type. It sends your requests to the daemon through an API.'],
+  daemon: ['Daemon (dockerd)', 'The background service that does the work: builds images, runs containers, manages volumes and networks.'],
+  image: ['Image', 'A read-only package made of layers. One image can start many containers.'],
+  container: ['Container', 'A running image: an isolated process. Changes inside it are lost when you remove it, unless you use a volume.'],
+  volume: ['Volume', 'Storage managed by Docker, outside the container. Use it for databases and files you must keep.'],
+  network: ['Network', 'Connects containers. <code>-p 8080:80</code> sends host port 8080 to container port 80.'],
+  registry: ['Registry', 'Where images are stored and shared. <code>docker push</code> uploads, <code>docker pull</code> downloads.']
+};
+const nodes = document.querySelectorAll('button.node');
+for (const n of nodes) n.onclick = () => {
+  nodes.forEach(x => x.classList.toggle('on', x === n));
+  const [title, text] = info[n.dataset.k];
+  document.getElementById('info').innerHTML = `<b>${title}</b><br>${text}`;
+};
+</script>
+</body>
+</html>
