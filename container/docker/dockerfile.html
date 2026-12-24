@@ -28,6 +28,9 @@ a{color:var(--blue)}
 :root.dark{--bg:#0a1220;--card:#121d30;--tx:#e3ecf8;--mu:#93a8c2;--line:#26395a;--blue:#4c8dff;--navy:#a9c8ff;--soft:#1a2b47}
 :root.dark header{background:linear-gradient(135deg,#050d1f,#12306e)}
 #theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
+h3{margin:18px 0 6px;font-size:16px}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+details{margin:6px 0}
 </style>
 <script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
@@ -44,29 +47,258 @@ a{color:var(--blue)}
 <p style="text-align:center"><code>Dockerfile</code> → <code>docker build</code> → <code>Image</code> → <code>docker run</code> → <code>Container</code></p>
 </section>
 <section class="card">
-<h2>3. Example</h2>
-<pre># Start from a small base image
+<h2>3. Six examples</h2>
+<p>One Dockerfile for each example on the Docker page.</p>
+<p><a href="#ex1">🖥️ 1. Frontend app</a> · <a href="#ex2">⚙️ 2. Backend app</a> · <a href="#ex3">🗄️ 3. Database app</a> · <a href="#ex4">⚡ 4. Cache</a> · <a href="#ex5">📬 5. Background worker</a> · <a href="#ex6">🤖 6. Batch or ML job</a> · <a href="#keywords">Keywords</a></p>
+</section>
+<section class="card" id="ex1">
+<h2>🖥️ 1. Frontend app</h2>
+<p>Nginx serves a web page. Folder: <code>dockerfileexamples/01-frontend</code></p>
+<pre># Frontend: a static web page served by Nginx
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+EXPOSE 80
+</pre>
+<table><tr><th>Line</th><th>Explanation</th></tr>
+<tr><td><code>FROM nginx:alpine</code></td><td>Starts from an image that already has the Nginx web server, on the small Alpine Linux.</td></tr>
+<tr><td><code>COPY index.html …</code></td><td>Copies your page from your folder into the folder that Nginx serves.</td></tr>
+<tr><td><code>EXPOSE 80</code></td><td>Documents that the server listens on port 80. You still need <code>-p</code> to publish it.</td></tr>
+<tr><td><code>No CMD</code></td><td>The base image already defines the command that starts Nginx.</td></tr>
+</table>
+<h3>Other files</h3>
+<details><summary>index.html</summary><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Example frontend&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;&lt;h1&gt;Hello from a container&lt;/h1&gt;&lt;/body&gt;
+&lt;/html&gt;
+</pre></details>
+<h3>Build and run</h3>
+<pre>cd container/docker/dockerfileexamples/01-frontend
+docker build -t example-frontend .
+docker run -d -p 8080:80 example-frontend
+# open http://localhost:8080</pre>
+</section>
+<section class="card" id="ex2">
+<h2>⚙️ 2. Backend app</h2>
+<p>A small Python API that returns JSON. Folder: <code>dockerfileexamples/02-backend</code></p>
+<pre># Backend: a small Python API
 FROM python:3.12-slim
 WORKDIR /app
-# Copy dependencies first to reuse the cache
+COPY app.py .
+ENV PORT=8000
+EXPOSE 8000
+USER nobody
+CMD [&quot;python&quot;, &quot;app.py&quot;]
+</pre>
+<table><tr><th>Line</th><th>Explanation</th></tr>
+<tr><td><code>FROM python:3.12-slim</code></td><td>A small image with Python 3.12 already installed.</td></tr>
+<tr><td><code>WORKDIR /app</code></td><td>Creates <code>/app</code> and uses it for the next instructions.</td></tr>
+<tr><td><code>COPY app.py .</code></td><td>Copies your code into <code>/app</code>. The dot means the current folder in the image.</td></tr>
+<tr><td><code>ENV PORT=8000</code></td><td>Sets a variable that the app reads. You can change it with <code>-e</code>.</td></tr>
+<tr><td><code>EXPOSE 8000</code></td><td>Documents the port.</td></tr>
+<tr><td><code>USER nobody</code></td><td>Runs the app without administrator (root) rights, which is safer.</td></tr>
+<tr><td><code>CMD [&quot;python&quot;, &quot;app.py&quot;]</code></td><td>The command that runs when the container starts.</td></tr>
+</table>
+<h3>Other files</h3>
+<details><summary>app.py</summary><pre>import json
+import os
+import signal
+import sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = json.dumps({&quot;message&quot;: &quot;Hello from the backend&quot;}).encode()
+        self.send_response(200)
+        self.send_header(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        self.end_headers()
+        self.wfile.write(body)
+
+
+signal.signal(signal.SIGTERM, lambda *args: sys.exit(0))  # stop cleanly
+HTTPServer((&quot;0.0.0.0&quot;, int(os.environ.get(&quot;PORT&quot;, &quot;8000&quot;))), Handler).serve_forever()
+</pre></details>
+<h3>Build and run</h3>
+<pre>cd container/docker/dockerfileexamples/02-backend
+docker build -t example-api .
+docker run -d -p 8000:8000 example-api
+curl http://localhost:8000</pre>
+</section>
+<section class="card" id="ex3">
+<h2>🗄️ 3. Database app</h2>
+<p>PostgreSQL that creates a table the first time. Folder: <code>dockerfileexamples/03-database</code></p>
+<pre># Database: PostgreSQL with an initial table
+FROM postgres:17
+COPY init.sql /docker-entrypoint-initdb.d/
+EXPOSE 5432
+</pre>
+<table><tr><th>Line</th><th>Explanation</th></tr>
+<tr><td><code>FROM postgres:17</code></td><td>The official PostgreSQL image. It already knows how to start the database.</td></tr>
+<tr><td><code>COPY init.sql …</code></td><td>Scripts in this folder run <b>only the first time</b>, when the data folder is empty.</td></tr>
+<tr><td><code>EXPOSE 5432</code></td><td>The PostgreSQL port.</td></tr>
+<tr><td><code>No password here</code></td><td>The password is given at run time with <code>-e</code>. Never write it in the Dockerfile.</td></tr>
+</table>
+<h3>Other files</h3>
+<details><summary>init.sql</summary><pre>CREATE TABLE notes (
+    id    SERIAL PRIMARY KEY,
+    title TEXT NOT NULL
+);
+INSERT INTO notes (title) VALUES (&#x27;My first note&#x27;);
+</pre></details>
+<h3>Build and run</h3>
+<pre>cd container/docker/dockerfileexamples/03-database
+docker build -t example-db .
+docker run -d --name db -p 5432:5432 \
+  -e POSTGRES_PASSWORD=change-me \
+  -v pgdata:/var/lib/postgresql/data example-db
+# wait a few seconds, then:
+docker exec -it db psql -U postgres -c &#x27;SELECT * FROM notes;&#x27;</pre>
+</section>
+<section class="card" id="ex4">
+<h2>⚡ 4. Cache</h2>
+<p>Redis with a memory limit. Folder: <code>dockerfileexamples/04-cache</code></p>
+<pre># Cache: Redis with our own configuration
+FROM redis:alpine
+COPY redis.conf /usr/local/etc/redis/redis.conf
+EXPOSE 6379
+CMD [&quot;redis-server&quot;, &quot;/usr/local/etc/redis/redis.conf&quot;]
+</pre>
+<table><tr><th>Line</th><th>Explanation</th></tr>
+<tr><td><code>FROM redis:alpine</code></td><td>The official Redis image, on Alpine.</td></tr>
+<tr><td><code>COPY redis.conf …</code></td><td>Adds your configuration file to the image.</td></tr>
+<tr><td><code>EXPOSE 6379</code></td><td>The Redis port.</td></tr>
+<tr><td><code>CMD [...]</code></td><td>Starts Redis <b>using your file</b>. It replaces the default command.</td></tr>
+<tr><td><code>-p 127.0.0.1:…</code></td><td>In the run command: only your computer can reach this cache, which has no password.</td></tr>
+</table>
+<h3>Other files</h3>
+<details><summary>redis.conf</summary><pre># Use at most 100 MB; when full, remove the least recently used keys
+maxmemory 100mb
+maxmemory-policy allkeys-lru
+</pre></details>
+<h3>Build and run</h3>
+<pre>cd container/docker/dockerfileexamples/04-cache
+docker build -t example-cache .
+docker run -d --name cache -p 127.0.0.1:6379:6379 example-cache
+docker exec cache redis-cli ping    # PONG</pre>
+</section>
+<section class="card" id="ex5">
+<h2>📬 5. Background worker</h2>
+<p>A program that waits for tasks in a queue. Folder: <code>dockerfileexamples/05-worker</code></p>
+<pre># Background worker: waits for tasks in a Redis queue
+FROM python:3.12-slim
+WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-EXPOSE 8080
-CMD ["python", "app.py"]</pre>
+COPY worker.py .
+ENV PYTHONUNBUFFERED=1
+USER nobody
+CMD [&quot;python&quot;, &quot;worker.py&quot;]
+</pre>
+<table><tr><th>Line</th><th>Explanation</th></tr>
+<tr><td><code>FROM python:3.12-slim</code></td><td>Python base image.</td></tr>
+<tr><td><code>COPY requirements.txt .</code></td><td>Copies the list of libraries <b>first</b>, so Docker can reuse the next layer.</td></tr>
+<tr><td><code>RUN pip install …</code></td><td>Installs the libraries while <b>building</b>. <code>--no-cache-dir</code> keeps the image smaller.</td></tr>
+<tr><td><code>COPY worker.py .</code></td><td>Copies the code last, because it changes most often.</td></tr>
+<tr><td><code>ENV PYTHONUNBUFFERED=1</code></td><td>Shows <code>print</code> messages in the logs immediately.</td></tr>
+<tr><td><code>USER nobody</code></td><td>No root rights.</td></tr>
+<tr><td><code>No EXPOSE</code></td><td>A worker receives no requests; it asks the queue for work.</td></tr>
+</table>
+<h3>Other files</h3>
+<details><summary>requirements.txt</summary><pre>redis
+</pre></details>
+<details><summary>worker.py</summary><pre>import os
+import signal
+import sys
+
+import redis
+
+signal.signal(signal.SIGTERM, lambda *args: sys.exit(0))  # stop cleanly
+queue = redis.Redis(host=os.environ.get(&quot;QUEUE_HOST&quot;, &quot;queue&quot;), decode_responses=True)
+
+print(&quot;Worker ready, waiting for tasks&quot;)
+while True:
+    _, task = queue.brpop(&quot;tasks&quot;)  # waits until a task arrives
+    print(f&quot;Done: {task}&quot;)
+</pre></details>
+<h3>Build and run</h3>
+<pre>cd container/docker/dockerfileexamples/05-worker
+docker network create jobs
+docker run -d --name queue --network jobs redis:alpine
+docker build -t example-worker .
+docker run -d --name worker --network jobs example-worker
+# send a task and read the result
+docker exec queue redis-cli lpush tasks &quot;resize photo 1&quot;
+docker logs worker</pre>
 </section>
-<section class="card">
-<h2>4. Notes and concepts</h2>
-<table>
-<tr><th>Instruction</th><th>What it does</th></tr>
-<tr><td><code>FROM</code></td><td>Base image</td></tr>
-<tr><td><code>WORKDIR</code></td><td>Working folder inside the image</td></tr>
-<tr><td><code>COPY</code></td><td>Copies your files into the image</td></tr>
-<tr><td><code>RUN</code></td><td>Runs a command while building</td></tr>
-<tr><td><code>ENV</code></td><td>Sets an environment variable</td></tr>
-<tr><td><code>EXPOSE</code></td><td>Documents the port; it does not publish it</td></tr>
-<tr><td><code>CMD</code></td><td>Default command when the container starts; easy to override</td></tr>
-<tr><td><code>ENTRYPOINT</code></td><td>The fixed executable of the container</td></tr>
+<section class="card" id="ex6">
+<h2>🤖 6. Batch or ML job</h2>
+<p>Reads data, trains a tiny model, saves it and stops. Folder: <code>dockerfileexamples/06-batch</code></p>
+<pre># Batch job: train a tiny model, save it and stop
+FROM python:3.12-slim
+WORKDIR /app
+COPY train.py data.csv ./
+ENTRYPOINT [&quot;python&quot;, &quot;train.py&quot;]
+CMD [&quot;data.csv&quot;]
+</pre>
+<table><tr><th>Line</th><th>Explanation</th></tr>
+<tr><td><code>FROM python:3.12-slim</code></td><td>Python base image.</td></tr>
+<tr><td><code>WORKDIR /app</code></td><td>The working folder.</td></tr>
+<tr><td><code>COPY train.py data.csv ./</code></td><td>Copies two files. With more than one file, the destination ends with <code>/</code>.</td></tr>
+<tr><td><code>ENTRYPOINT [&quot;python&quot;, &quot;train.py&quot;]</code></td><td>The fixed program: this container always trains.</td></tr>
+<tr><td><code>CMD [&quot;data.csv&quot;]</code></td><td>The default argument. <code>docker run example-job other.csv</code> replaces only this.</td></tr>
+</table>
+<h3>Other files</h3>
+<details><summary>data.csv</summary><pre>x,y
+1,2.1
+2,3.9
+3,6.2
+4,7.8
+</pre></details>
+<details><summary>train.py</summary><pre>import csv
+import json
+import os
+import sys
+
+with open(sys.argv[1]) as file:
+    rows = [(float(r[&quot;x&quot;]), float(r[&quot;y&quot;])) for r in csv.DictReader(file)]
+
+# fit the line y = a * x (the simplest possible model)
+a = sum(x * y for x, y in rows) / sum(x * x for x, _ in rows)
+
+os.makedirs(&quot;models&quot;, exist_ok=True)
+with open(&quot;models/model.json&quot;, &quot;w&quot;) as file:
+    json.dump({&quot;a&quot;: a}, file)
+
+print(f&quot;Model saved: y = {a:.2f} * x&quot;)
+</pre></details>
+<h3>Build and run</h3>
+<pre>cd container/docker/dockerfileexamples/06-batch
+docker build -t example-job .
+docker run --rm -v &quot;$PWD/models:/app/models&quot; example-job</pre>
+</section>
+<section class="card" id="keywords">
+<h2>4. Keywords and their purpose</h2>
+<table><tr><th>Keyword</th><th>Purpose</th></tr>
+<tr><td><code>FROM</code></td><td>Chooses the base image. It starts every build stage.</td></tr>
+<tr><td><code>AS</code></td><td>Gives a name to a stage, used in multi-stage builds.</td></tr>
+<tr><td><code>WORKDIR</code></td><td>Sets the working folder.</td></tr>
+<tr><td><code>COPY</code></td><td>Copies files from your folder (or another stage) into the image.</td></tr>
+<tr><td><code>ADD</code></td><td>Like COPY, and it can also extract local archives and download URLs. Prefer COPY.</td></tr>
+<tr><td><code>RUN</code></td><td>Runs a command while <b>building</b> the image.</td></tr>
+<tr><td><code>CMD</code></td><td>Default command or arguments when the container <b>starts</b>. Easy to replace.</td></tr>
+<tr><td><code>ENTRYPOINT</code></td><td>The fixed program of the container.</td></tr>
+<tr><td><code>ENV</code></td><td>Environment variable, available while building and running.</td></tr>
+<tr><td><code>ARG</code></td><td>Variable only for build time. Not safe for secrets.</td></tr>
+<tr><td><code>EXPOSE</code></td><td>Documents a port. It does not publish it.</td></tr>
+<tr><td><code>VOLUME</code></td><td>Declares a folder for persistent data; creates an anonymous volume if you give none.</td></tr>
+<tr><td><code>USER</code></td><td>User that runs the next instructions and the container.</td></tr>
+<tr><td><code>HEALTHCHECK</code></td><td>Command that checks if the container is healthy.</td></tr>
+<tr><td><code>LABEL</code></td><td>Adds information to the image, such as version or owner.</td></tr>
+<tr><td><code>STOPSIGNAL</code></td><td>Signal sent to stop the container.</td></tr>
+<tr><td><code>SHELL</code></td><td>Changes the shell used by commands written as plain text.</td></tr>
+<tr><td><code>ONBUILD</code></td><td>Instruction that runs later, when another image uses this one as its base.</td></tr>
+<tr><td><code>MAINTAINER</code></td><td>Deprecated. Use LABEL.</td></tr>
 </table>
 <div class="tip">Put the things that change less at the top: Docker reuses cached layers and builds faster. Use a <code>.dockerignore</code> file, and never put secrets in the image.</div>
 </section>

@@ -533,7 +533,44 @@ docker network connect backend api   # api joins a second network</pre>
 </table>
 <p><b>On AWS:</b> with ECS <code>awsvpc</code> mode, each task gets its own <b>security group</b>. For example, the database accepts port 5432 only from the API's security group.</p>
 <p><a class="more" href="network.html">See more details: networks step by step →</a></p>`],
-  registry: ['Registry', 'Where images are stored and shared. <code>docker push</code> uploads, <code>docker pull</code> downloads.']
+  registry: ['Registry 🗄️ (the supplier warehouse)', `<b>A registry is a store for images. You push your images to it, and other machines pull them.</b>
+<pre>Your computer               Registry              Server
+build ─▶ image ──push──▶  [ my-app:1.0 ]  ──pull──▶ image ─▶ container</pre>
+<table>
+<tr><th>Word</th><th>What it is</th><th>Example</th></tr>
+<tr><td>Registry</td><td>The whole warehouse</td><td>Docker Hub, Amazon ECR</td></tr>
+<tr><td>Repository</td><td>One shelf for one app</td><td><code>example-app</code></td></tr>
+<tr><td>Tag</td><td>The label of one version</td><td><code>1.0</code>, <code>latest</code></td></tr>
+</table>
+<pre>docker.io / example-user / example-app : 1.0
+registry      account       repository   tag</pre>
+<p>Without a registry name, Docker uses <b>Docker Hub</b>. Without a tag, it uses <code>latest</code>.</p>
+<p><b>How it works</b></p>
+<pre>docker login                                          # 1. identify yourself
+docker build -t example-app .                         # 2. build
+docker tag example-app example-user/example-app:1.0   # 3. name it
+docker push example-user/example-app:1.0              # 4. upload
+docker pull example-user/example-app:1.0              # 5. download</pre>
+<p><b>Is Docker Hub public?</b> A repository can be <b>public or private</b>.</p>
+<table>
+<tr><th></th><th>Public</th><th>Private</th></tr>
+<tr><td>Who can download</td><td>Anyone</td><td>Only you and people you allow</td></tr>
+<tr><td>Cost</td><td>Free</td><td>The free plan includes very few (check the current limit)</td></tr>
+<tr><td>Good for</td><td>Open source and examples</td><td>Your own or company apps</td></tr>
+</table>
+<p>A new repository is normally <b>public by default</b>. To keep it private, create it as private on the Docker Hub website <b>before</b> you push.</p>
+<p><b>Protect your secrets.</b> Anyone who downloads an image can look inside. Use a <code>.dockerignore</code> file:</p>
+<pre>.env
+.git
+node_modules
+*.pem</pre>
+<p>Deleting a secret in a later layer is <b>not enough</b>. If it was published, change that password or key.</p>
+<p><b>🎯 Interview traps</b></p>
+<ul>
+<li><code>latest</code> does not mean "newest"; it is only the default tag. Use version tags in production.</li>
+<li>Images are made of <b>layers</b>, so push and pull transfer only the missing ones.</li>
+</ul>
+<p><b>On AWS:</b> the registry is <b>ECR</b>, private by default, with access controlled by <b>IAM</b>.</p>`]
 };
 const nodes = document.querySelectorAll('button.node');
 for (const n of nodes) n.onclick = () => {
