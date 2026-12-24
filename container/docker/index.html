@@ -355,6 +355,69 @@ docker images                           # list local images</pre>
 <tr><td>On AWS</td><td>ECS, EKS</td><td>EC2</td></tr>
 </table>
 <div class="tip"><b>Kitchen idea:</b> VMs are separate houses, each with its own kitchen and pipes. Containers are apartments in one building: private rooms, but shared pipes (the kernel).</div>
+<h3>Publish a port (<code>-p</code>)</h3>
+<p>A container has its own network, so your computer cannot reach its ports by default. <b>Publishing</b> connects a port of your computer to a port of the container.</p>
+<pre>docker run -p 8080:80 nginx:alpine
+#             │    └── port inside the container
+#             └─────── port on your computer</pre>
+<p><b>Why:</b> to open the app in your browser at <code>http://localhost:8080</code>.</p>
+
+<h3>Detach (<code>-d</code>)</h3>
+<p>Runs the container <b>in the background</b> and gives you the terminal back.</p>
+<pre>docker run -d -p 8080:80 --name web nginx:alpine</pre>
+<p><b>Why:</b> servers and databases run for a long time, and you want to keep using your terminal. Without <code>-d</code>, the output stays on your screen and <code>Ctrl+C</code> usually stops the container.</p>
+
+<h3>Environment variables (<code>-e</code>)</h3>
+<p>Values given to the container <b>when it starts</b>, as <code>NAME=value</code>. Your app reads them.</p>
+<pre>docker run -e ENV=dev -e LOG_LEVEL=debug example-app
+docker run --env-file .env example-app</pre>
+<p><b>Why:</b> the same image works in dev and in production; only the configuration changes.</p>
+<div class="tip">Never put real passwords in the Dockerfile or in Git. Add <code>.env</code> to <code>.gitignore</code>. On AWS, keep secrets in <b>Secrets Manager</b> or <b>Parameter Store</b>.</div>
+
+<h3>Docker Hub</h3>
+<p>The <b>default public registry</b> of Docker: a store of images on the internet. It has official images such as <code>nginx</code>, <code>postgres</code> and <code>python</code>.</p>
+<pre>docker pull nginx:alpine                     # download
+docker login
+docker push example-user/example-app:1.0     # upload yours</pre>
+<p><b>Why:</b> to reuse images that already exist and to share yours. On AWS, the similar service is <b>ECR</b>.</p>
+
+<h3>Logs of a container</h3>
+<p>What the app writes to the standard output and errors (<code>stdout</code> and <code>stderr</code>).</p>
+<pre>docker logs web             # all the output
+docker logs -f web          # follow it live
+docker logs --tail 50 web   # last 50 lines
+docker logs --since 10m web # last 10 minutes</pre>
+<p><b>Why:</b> it is the first place to look when a container fails, and it is how you see what a detached container is doing. On ECS, logs usually go to <b>CloudWatch Logs</b>.</p>
+<h3>When is container data lost?</h3>
+<p><b>Without a volume, I can keep the data as long as the container exists, even if it is stopped.</b></p>
+<pre>running ──stop──▶ stopped ──start──▶ running     data ✔
+                     │
+                     rm
+                     ▼
+                  removed                        data ✖</pre>
+<table>
+<tr><th>Action</th><th>Files inside the container</th><th>Files in a named volume</th></tr>
+<tr><td><code>docker stop</code></td><td>✅ Stay</td><td>✅ Stay</td></tr>
+<tr><td><code>docker start</code></td><td>✅ Back again</td><td>✅ Stay</td></tr>
+<tr><td><code>docker rm</code></td><td>❌ Lost</td><td>✅ Stay</td></tr>
+<tr><td><code>docker volume rm</code></td><td>Not affected</td><td>❌ Lost</td></tr>
+</table>
+<ul>
+<li><code>docker run --rm</code>, <code>docker compose down</code> and <code>docker system prune</code> also remove containers.</li>
+<li>Data held only in memory (RAM), like a Memcached cache, is lost when the container stops.</li>
+<li>🎯 <b>To detach a volume</b>, stopping is not enough: remove the container and create it again.</li>
+<li>🎯 <b>On ECS with Fargate</b>, a stopped task cannot be started again. A new task starts with a new disk, so use EFS or S3 to keep files.</li>
+</ul>
+<div class="tip"><b>Kitchen idea:</b> stop means you cover the dish and put it aside. Remove means you throw it away. The pantry is not touched either way.</div>
+<h3>Volumes: my summary</h3>
+<p>A <b>volume</b> is a way to persist data from my containers, even if a container is removed.</p>
+<p>There are three types of storage:</p>
+<ul>
+<li><b>Named volume:</b> Docker manages it, and I choose the name. Good for data I want to keep, like databases.</li>
+<li><b>Anonymous volume:</b> Docker manages it and gives it a random name. Good for tests and temporary data.</li>
+<li><b>Bind mount:</b> I choose and manage a folder on my computer. Good for code during development.</li>
+</ul>
+<div class="tip"><b>Kitchen idea:</b> a named volume is a labeled jar in the pantry, an anonymous one is a jar with no label, and a bind mount is my own shelf from home.</div>
 </section>
 
 </main>
@@ -382,9 +445,94 @@ const info = {
 <tr><td>Container</td><td>A served dish made from that kit</td></tr>
 </table>
 <p>In programming terms, the image is like a <b>class</b> and each container is like an <b>object</b>.</p>`],
-  container: ['Container', 'A running image: an isolated process. Changes inside it are lost when you remove it, unless you use a volume.'],
-  volume: ['Volume', 'Storage managed by Docker, outside the container. Use it for databases and files you must keep.'],
-  network: ['Network', 'Connects containers. <code>-p 8080:80</code> sends host port 8080 to container port 80.'],
+  container: ['Container 🐳 (the served dish)', `<b>A container is a running instance of an image: an isolated box where the app runs. You can create many containers, either from different images or from the same image.</b>
+<pre>nginx image    ──run──▶ web-1
+               ──run──▶ web-2      (same image, two containers)
+postgres image ──run──▶ db         (different image)</pre>
+<ul>
+<li>Each container has its <b>own name, files, network and life cycle</b>. Stopping <code>web-1</code> does not stop <code>web-2</code>.</li>
+<li>Two containers cannot publish the <b>same port of your computer</b>: use <code>-p 8080:80</code> for one and <code>-p 8081:80</code> for the other.</li>
+<li>A container can be <b>running or stopped</b>. When you remove it, the changes inside are lost, unless you use a volume.</li>
+</ul>
+<pre>docker run -d --name web-1 -p 8080:80 nginx:alpine
+docker run -d --name web-2 -p 8081:80 nginx:alpine
+docker ps</pre>
+<p><b>What is a "running instance"?</b><br>An <b>instance</b> is one real copy created from a template. <b>Running</b> means its process is working now. One image (template) can have many instances (containers), each one independent.</p>
+<p><b>A container can be stopped, run again and removed:</b></p>
+<pre>docker run ──▶ RUNNING ── docker stop ──▶ STOPPED ── docker rm ──▶ removed
+                  ▲                          │
+                  └────── docker start ──────┘</pre>
+<table>
+<tr><th>Command</th><th>What happens</th></tr>
+<tr><td><code>docker stop web-1</code></td><td>Stops it. The container and its files still exist.</td></tr>
+<tr><td><code>docker start web-1</code></td><td>Runs the <b>same</b> container again.</td></tr>
+<tr><td><code>docker rm web-1</code></td><td>⚠️ Removes a stopped container and the changes inside it. The image stays.</td></tr>
+</table>
+<p><b>Careful:</b> <code>docker run</code> creates a <b>new</b> container; <code>docker start</code> reuses an existing one.</p>
+`],
+  volume: ['Volume 💾 (the pantry)', `<b>A volume is storage outside the container, used to keep data even if the container is removed.</b>
+<pre>Container ──writes──▶ Volume
+    ✖ removed            ✔ data still here
+New container ──reads──▶ Volume</pre>
+<p><b>Types of storage you can mount</b></p>
+<p><b>1. Named volume.</b> You give it a name and Docker manages where it lives. Easy to find and reuse. <b>Best for databases.</b></p>
+<pre>docker run -v pgdata:/var/lib/postgresql/data \\
+  -e POSTGRES_PASSWORD=change-me postgres:17</pre>
+<p><b>2. Anonymous volume.</b> You give only the path inside the container, and Docker creates a volume with a long random name. It is hard to find and reuse. Use it for temporary data.</p>
+<pre>docker run -v /data alpine</pre>
+<p><b>3. Bind mount.</b> You connect a folder or file of <b>your computer</b> to the container. Changes are seen on both sides. <b>Best for your code during development.</b></p>
+<pre>docker run --rm -v "$PWD:/app" -w /app \\
+  python:3.12-slim python app.py</pre>
+<table>
+<tr><th></th><th>Named</th><th>Anonymous</th><th>Bind mount</th></tr>
+<tr><td>Write</td><td><code>-v name:/path</code></td><td><code>-v /path</code></td><td><code>-v /my/folder:/path</code></td></tr>
+<tr><td>Managed by</td><td>Docker</td><td>Docker</td><td>You</td></tr>
+<tr><td>After <code>docker rm</code></td><td>Stays</td><td>Stays (but removed with <code>--rm</code> or <code>docker rm -v</code>)</td><td>Your folder stays</td></tr>
+<tr><td>Use for</td><td>Data to keep</td><td>Temporary data</td><td>Development</td></tr>
+</table>
+<p>Strictly, a bind mount is not a Docker volume: <code>docker volume ls</code> does not list it.</p>
+<p>⚠️ <code>docker volume rm</code> and <code>docker compose down -v</code> delete volume data.</p>
+<div class="tip">🎯 <b>Interview trap: you cannot detach a volume from a running container.</b> You cannot do it on a stopped one either: volumes are set when the container is <b>created</b>. To change them, stop it, remove it and create it again with the new <code>-v</code>. A named volume keeps its data.
+<pre>docker stop c1
+docker rm c1
+docker run -d --name c1 -v v2:/data ...</pre>
+<b>Do not confuse it with AWS:</b> an <b>EBS</b> data volume <i>can</i> be detached from a running EC2 instance (unmount it first).</div>
+<p><a class="more" href="volumes.html">See more details: volumes step by step →</a></p>`],
+  network: ['Network 🔌 (the passage between counters)', `<b>Containers are isolated. A network lets them talk to each other, and <code>-p</code> opens a port to your computer.</b>
+<pre>Your computer ──localhost:8080──▶ ┌──────── network: appnet ───────┐
+                     (-p)         │  api:8000 ────▶ db:5432        │
+                                  │   (no -p needed between them)  │
+                                  └────────────────────────────────┘</pre>
+<p><b>How do they find each other?</b> Each container gets a private IP, and Docker's built-in <b>DNS</b> turns container names into those IPs.</p>
+<pre>docker network create appnet
+docker run -d --name web --network appnet nginx:alpine
+docker run --rm --network appnet alpine wget -qO- http://web</pre>
+<p><b>🎯 Interview traps</b></p>
+<ul>
+<li><b>Names work only on networks you create</b>, not on the default <code>bridge</code> network.</li>
+<li><b><code>localhost</code> inside a container means that same container.</b> Connect to <code>db:5432</code>, not <code>localhost:5432</code>.</li>
+<li><b>Between containers, use the container's port.</b> With <code>-p 5433:5432</code>, your computer uses 5433, but containers use 5432.</li>
+</ul>
+<p><b>Can I choose the IPs?</b> Yes, on your own network. Normally use the name, because IPs can change.</p>
+<pre>docker network create --subnet 172.30.0.0/16 mynet
+docker run -d --name cache --network mynet --ip 172.30.0.10 redis:alpine
+docker network inspect mynet</pre>
+<p><b>Firewall between containers?</b> Docker has no simple "allow this port from that container" rule. You mainly control access by <b>separating networks</b>. Here <code>web</code> cannot reach <code>db</code>:</p>
+<pre>┌─ frontend ─┐        ┌─ backend ─┐
+│    web ────┼── api ─┼──── db    │
+└────────────┘        └───────────┘</pre>
+<pre>docker network create frontend
+docker network create --internal backend
+docker network connect backend api   # api joins a second network</pre>
+<table>
+<tr><th>Goal</th><th>How</th></tr>
+<tr><td>Keep containers apart</td><td>Different networks</td></tr>
+<tr><td>Block the internet</td><td><code>--internal</code></td></tr>
+<tr><td>Open a port only to your computer</td><td><code>-p 127.0.0.1:5432:5432</code></td></tr>
+<tr><td>Detailed rules</td><td>Linux firewall (<code>iptables</code>, <code>DOCKER-USER</code> chain) on the host</td></tr>
+</table>
+<p><b>On AWS:</b> with ECS <code>awsvpc</code> mode, each task gets its own <b>security group</b>. For example, the database accepts port 5432 only from the API's security group.</p>
+<p><a class="more" href="network.html">See more details: networks step by step →</a></p>`],
   registry: ['Registry', 'Where images are stored and shared. <code>docker push</code> uploads, <code>docker pull</code> downloads.']
 };
 const nodes = document.querySelectorAll('button.node');

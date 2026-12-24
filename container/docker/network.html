@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker networks</title>
+<style>
+:root{--bg:#eef6fd;--card:#fff;--tx:#10243a;--mu:#5b7188;--line:#d3e4f3;--blue:#1d63ed;--navy:#00245d;--soft:#e5f0ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:34px 20px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header a{color:#cfe2ff;font-size:14px}
+header h1{margin:10px 0 4px;font-size:34px}
+header p{margin:0;opacity:.9}
+main{max-width:860px;margin:-32px auto 0;padding:0 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 6px 20px #00245d14}
+h2{margin:0 0 10px;font-size:21px;color:var(--navy)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0b1a33;color:#e6efff;padding:14px;border-radius:10px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace}
+.tip{border-left:4px solid var(--blue);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+a{color:var(--blue)}
+
+:root.dark{--bg:#0a1220;--card:#121d30;--tx:#e3ecf8;--mu:#93a8c2;--line:#26395a;--blue:#4c8dff;--navy:#a9c8ff;--soft:#1a2b47}
+:root.dark header{background:linear-gradient(135deg,#050d1f,#12306e)}
+#theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
+#theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
+svg{display:block;width:100%;height:auto;margin:12px 0}
+svg .zone{fill:var(--soft);fill-opacity:.55;stroke:var(--blue);stroke-width:2;stroke-dasharray:7 6}
+svg .node{fill:var(--card);stroke:var(--blue);stroke-width:2}
+svg text{fill:var(--tx);text-anchor:middle;font-size:17px;font-weight:700}
+svg text.s{font-size:12px;font-weight:400;fill:var(--mu)}
+svg text.z{text-anchor:start;font-size:13px;fill:var(--blue)}
+svg .ok{fill:none;stroke:var(--blue);stroke-width:4;stroke-dasharray:10 7;animation:dash .8s linear infinite}
+svg .no{fill:none;stroke:#d64545;stroke-width:3;stroke-dasharray:5 6}
+svg text.cross{fill:#d64545;font-size:28px}
+@keyframes dash{to{stroke-dashoffset:-17}}
+.x{min-height:52px}
+.ctrl{display:flex;justify-content:space-between;align-items:center}
+.ctrl button{font:inherit;cursor:pointer;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 16px}
+.ctrl button:disabled{opacity:.35;cursor:default}
+h3{margin:20px 0 6px;font-size:16px}
+@media(prefers-reduced-motion:reduce){svg .ok{animation:none}}
+</style>
+<script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+</head>
+<body>
+<header><div class="wrap"><button id="theme">🌓 Theme</button><a href="index.html">← Back to Docker</a><h1>🔌 Docker networks</h1><p>Who can talk to whom, step by step.</p></div></header>
+<main>
+<section class="card">
+<h2>Introduction: what is a Docker network?</h2>
+<p>Containers are isolated. A <b>network</b> decides which containers can talk to each other, and a <b>published port</b> (<code>-p</code>) lets your computer reach a container.</p>
+<div class="tip"><b>Kitchen idea:</b> the network is the passage between counters, and a published port is the serving window.</div>
+</section>
+<section class="card demo" id="talk">
+<h2>1. Two containers talk by name</h2>
+<p class="t" aria-live="polite"></p>
+<pre></pre>
+<svg viewBox="0 0 600 250" role="img" aria-label="Diagram of the current step"></svg>
+<p class="x"></p>
+<div class="ctrl"><button class="prev">← Back</button><span class="count"></span><button class="next">Next →</button></div>
+</section>
+<section class="card demo" id="port">
+<h2>2. Publish a port to your computer</h2>
+<p class="t" aria-live="polite"></p>
+<pre></pre>
+<svg viewBox="0 0 600 250" role="img" aria-label="Diagram of the current step"></svg>
+<p class="x"></p>
+<div class="ctrl"><button class="prev">← Back</button><span class="count"></span><button class="next">Next →</button></div>
+</section>
+<section class="card demo" id="split">
+<h2>3. Separate containers with two networks</h2>
+<p class="t" aria-live="polite"></p>
+<pre></pre>
+<svg viewBox="0 0 600 250" role="img" aria-label="Diagram of the current step"></svg>
+<p class="x"></p>
+<div class="ctrl"><button class="prev">← Back</button><span class="count"></span><button class="next">Next →</button></div>
+</section>
+<section class="card">
+<h2>4. Network types (drivers)</h2>
+<table>
+<tr><th>Driver</th><th>What it does</th><th>Use it for</th></tr>
+<tr><td><code>bridge</code></td><td>A private network on one host. It is the default.</td><td>Most local apps</td></tr>
+<tr><td><code>host</code></td><td>The container uses the host's network directly. Docker Desktop handles it differently from Linux.</td><td>Special performance cases</td></tr>
+<tr><td><code>none</code></td><td>No network, only <code>localhost</code></td><td>Jobs that must be isolated</td></tr>
+<tr><td><code>overlay</code></td><td>Connects containers on several hosts (needs Docker Swarm)</td><td>Clusters</td></tr>
+<tr><td><code>macvlan</code></td><td>The container looks like a real device on your local network</td><td>Old or special applications</td></tr>
+</table>
+</section>
+<section class="card">
+<h2>5. Commands to remember</h2>
+<pre>docker network ls                      # list networks
+docker network create appnet           # create one
+docker network inspect appnet          # containers and IPs
+docker network connect appnet web      # add a running container
+docker network disconnect appnet web   # take it out
+docker network rm appnet               # delete (must be empty)
+docker port web2                       # published ports</pre>
+<div class="tip">Unlike volumes, you <b>can</b> connect and disconnect networks while a container is running. Published ports cannot be changed: recreate the container.</div>
+</section>
+<section class="card">
+<h2>6. Notes and AWS</h2>
+<ul>
+<li>🎯 Names work on networks you create, not on the default <code>bridge</code>.</li>
+<li>🎯 <code>localhost</code> inside a container is the container itself.</li>
+<li>🎯 Between containers, use the container port, not the published one.</li>
+</ul>
+<table>
+<tr><th>Docker idea</th><th>Similar idea on AWS</th></tr>
+<tr><td>User network</td><td>VPC and subnets</td></tr>
+<tr><td><code>--internal</code> network</td><td>Private subnet without internet access</td></tr>
+<tr><td>Separating networks</td><td>Security groups</td></tr>
+<tr><td>Names between containers</td><td>ECS Service Connect or Cloud Map</td></tr>
+<tr><td>Publishing a port</td><td>Load balancer in front of the tasks</td></tr>
+</table>
+<p><small>These are comparisons to help you remember, not exact equivalents.</small></p>
+<h3>Clean up after practice</h3>
+<pre>docker rm -f -v web db web2 site api store
+docker network rm appnet frontend backend</pre>
+</section>
+</main>
+<script>
+const data = {"talk": {"nodes": {"web": [180, 120, "🐳", "web", "nginx"], "db": [420, 120, "🐳", "db", "postgres"]}, "zones": {"app": [60, 40, 480, 180, "network: appnet"]}, "steps": [["Create the network", "docker network create appnet", "An empty private network. In the kitchen: a new passage between counters.", [], [], ["app"]], ["Run the database", "docker run -d --name db --network appnet \\\n  -e POSTGRES_PASSWORD=change-me postgres:17", "<b>db</b> joins the network and gets a private IP. No <code>-p</code>, so your computer cannot reach it.", ["db"], [], ["app"]], ["Run the web container", "docker run -d --name web --network appnet nginx:alpine", "<b>web</b> joins the same network.", ["web", "db"], [], ["app"]], ["Call by name", "docker exec web ping -c 1 db", "Docker's DNS turns the name <code>db</code> into its IP, and <code>db</code> answers.", ["web", "db"], [["web", "db", "ok"]], ["app"]]]}, "port": {"nodes": {"pc": [100, 120, "💻", "Computer", "localhost"], "web": [430, 120, "🐳", "web2", "port 80"]}, "zones": {"br": [320, 40, 230, 180, "default bridge"]}, "steps": [["Run without -p", "docker run -d --name web2 nginx:alpine", "The web server runs, but it is isolated: there is no port on your computer for it.", ["pc", "web"], [["pc", "web", "no"]], ["br"]], ["Recreate with -p", "docker rm -f web2\ndocker run -d --name web2 -p 8080:80 nginx:alpine", "Ports are set when the container is <b>created</b>, so we create it again. <code>8080</code> is your computer, <code>80</code> is the container.", ["pc", "web"], [], ["br"]], ["Open the app", "curl http://localhost:8080", "Your request goes through port 8080 to port 80 of the container.", ["pc", "web"], [["pc", "web", "ok"]], ["br"]]]}, "split": {"nodes": {"site": [110, 120, "🐳", "site", "frontend"], "api": [300, 120, "🐳", "api", "both"], "store": [490, 120, "🐳", "store", "database"]}, "zones": {"front": [25, 40, 350, 170, "frontend"], "back": [225, 65, 350, 170, "backend (internal)"]}, "steps": [["Create two networks", "docker network create frontend\ndocker network create --internal backend", "<code>--internal</code> means this network has no access to the outside.", [], [], ["front", "back"]], ["Put the database in the backend", "docker run -d --name store --network backend \\\n  -e POSTGRES_PASSWORD=change-me postgres:17", "The database is only in <b>backend</b>.", ["store"], [], ["front", "back"]], ["Add site and api", "docker run -d --name site --network frontend nginx:alpine\ndocker run -d --name api --network frontend nginx:alpine", "Both start in <b>frontend</b>. Nginx stands in for a real API here.", ["site", "api", "store"], [["site", "api", "ok"]], ["front", "back"]], ["Connect api to the backend", "docker network connect backend api", "<b>api</b> is now in two networks, so it can reach both sides.", ["site", "api", "store"], [["site", "api", "ok"], ["api", "store", "ok"]], ["front", "back"]], ["Test the wall", "docker exec site ping -c 1 store", "It <b>fails</b>: <code>site</code> and <code>store</code> share no network. The database is protected.", ["site", "api", "store"], [["site", "store", "no"]], ["front", "back"]]]}};
+for (const card of document.querySelectorAll('.demo')) {
+  const {nodes, zones, steps} = data[card.id], q = s => card.querySelector(s);
+  let i = 0;
+  const draw = () => {
+    const [title, cmd, text, shown, links, areas] = steps[i];
+    let svg = '';
+    for (const z of areas) {
+      const [x, y, w, h, label] = zones[z];
+      const ly = z === 'back' ? y + h - 10 : y + 20;
+      svg += `<rect class="zone" x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/><text class="z" x="${x + 14}" y="${ly}">${label}</text>`;
+    }
+    for (const [a, b, kind] of links) {
+      const [x1, y1] = nodes[a], [x2, y2] = nodes[b], mx = (x1 + x2) / 2;
+      // a long link bends above the node in the middle
+      const bend = Math.abs(x2 - x1) > 300 ? y1 - 110 : y1;
+      svg += `<path class="${kind}" d="M ${x1} ${y1} Q ${mx} ${bend} ${x2} ${y2}"/>`;
+      if (kind === 'no') svg += `<text class="cross" x="${mx}" y="${(y1 + bend) / 2 + 10}">✖</text>`;
+    }
+    for (const id of shown) {
+      const [x, y, icon, name, sub] = nodes[id];
+      svg += `<rect class="node" x="${x - 65}" y="${y - 32}" width="130" height="64" rx="12"/><text x="${x}" y="${y - 3}">${icon} ${name}</text><text class="s" x="${x}" y="${y + 19}">${sub}</text>`;
+    }
+    q('svg').innerHTML = svg;
+    q('.t').innerHTML = `<b>Step ${i + 1} of ${steps.length}: ${title}</b>`;
+    q('pre').textContent = cmd;
+    q('.x').innerHTML = text;
+    q('.count').textContent = `${i + 1} / ${steps.length}`;
+    q('.prev').disabled = i === 0;
+    q('.next').textContent = i === steps.length - 1 ? '↺ Start again' : 'Next →';
+  };
+  q('.prev').onclick = () => { i--; draw(); };
+  q('.next').onclick = () => { i = (i + 1) % steps.length; draw(); };
+  draw();
+}
+document.getElementById('theme').onclick = () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('aws-theme', dark ? 'dark' : 'light'); } catch (e) {}
+};
+</script>
+</body>
+</html>

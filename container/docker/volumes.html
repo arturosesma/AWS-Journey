@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker volumes step by step</title>
+<style>
+:root{--bg:#eef6fd;--card:#fff;--tx:#10243a;--mu:#5b7188;--line:#d3e4f3;--blue:#1d63ed;--navy:#00245d;--soft:#e5f0ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:34px 20px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header a{color:#cfe2ff;font-size:14px}
+header h1{margin:10px 0 4px;font-size:34px}
+header p{margin:0;opacity:.9}
+main{max-width:860px;margin:-32px auto 0;padding:0 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 6px 20px #00245d14}
+h2{margin:0 0 10px;font-size:21px;color:var(--navy)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0b1a33;color:#e6efff;padding:14px;border-radius:10px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace}
+.tip{border-left:4px solid var(--blue);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+a{color:var(--blue)}
+
+:root.dark{--bg:#0a1220;--card:#121d30;--tx:#e3ecf8;--mu:#93a8c2;--line:#26395a;--blue:#4c8dff;--navy:#a9c8ff;--soft:#1a2b47}
+:root.dark header{background:linear-gradient(135deg,#050d1f,#12306e)}
+#theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
+#theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
+.card{scroll-margin-top:12px}
+.row{display:flex;align-items:center;gap:10px;margin:18px 0}
+.box{flex:1;min-width:0;text-align:center;border:2px solid var(--blue);border-radius:12px;padding:14px 6px;font-size:28px;background:var(--soft);transition:.4s}
+.box b,.box small{display:block;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.box small{color:var(--mu);font-size:11px}
+.box.off{opacity:.45;background:var(--card)}
+.box.gone{opacity:.55;border:2px dashed #d64545;background:var(--card)}
+.box.gone b{color:#d64545}
+.link{width:110px;flex:none;text-align:center;font-size:12px;font-weight:700;color:var(--blue);min-height:28px}
+.link i{display:block;height:3px;background:var(--line);position:relative;margin-top:4px}
+.link.write i,.link.read i{background:var(--blue)}
+.link i::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:var(--blue);top:-4px;display:none}
+.link.write i::after,.link.read i::after{display:block;animation:go 1.2s linear infinite}
+.link.read i::after{animation-direction:reverse}
+@keyframes go{from{left:0}to{left:calc(100% - 11px)}}
+.x{min-height:52px}
+.ctrl{display:flex;justify-content:space-between;align-items:center}
+.ctrl button{font:inherit;cursor:pointer;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 16px}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.dots{letter-spacing:6px;color:var(--blue)}
+@media(max-width:600px){.link{width:60px}}
+@media(prefers-reduced-motion:reduce){.link i::after{animation:none!important}}
+h3{margin:22px 0 6px;font-size:16px}
+#svg6{display:block;width:100%;height:auto;margin:14px 0}
+#svg6 rect{fill:var(--soft);stroke:var(--blue);stroke-width:2}
+#svg6 text{fill:var(--tx);text-anchor:middle;font-size:18px;font-weight:700}
+#svg6 text.s{font-size:13px;font-weight:400;fill:var(--mu)}
+#svg6 .stop rect{fill:var(--card)}
+#svg6 .off{opacity:.3}
+#svg6 .gone rect{fill:var(--card);stroke:#d64545;stroke-dasharray:6 5}
+#svg6 .l{stroke-width:3}
+#svg6 .l.run{stroke:var(--blue);stroke-dasharray:10 7;animation:dash .8s linear infinite}
+#svg6 .l.stop{stroke:var(--mu);stroke-dasharray:3 7}
+@keyframes dash{to{stroke-dashoffset:-17}}
+@media(prefers-reduced-motion:reduce){#svg6 .l.run{animation:none}}
+</style>
+<script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+</head>
+<body>
+<header><div class="wrap"><button id="theme">🌓 Theme</button><a href="index.html">← Back to Docker</a><h1>💾 Volumes step by step</h1><p>Press Next and watch what happens to the container and to the data.</p></div></header>
+<main>
+<section class="card"><a href="#named">1. Named volume</a> · <a href="#anon">2. Anonymous volume</a> · <a href="#bind">3. Bind mount</a> · <a href="#rm">4. ⚠️ docker volume rm</a> · <a href="#down">5. ⚠️ docker compose down -v</a> · <a href="#three">6. Three containers</a></section>
+<section class="card demo" id="named">
+<h2>1. Named volume</h2>
+<p>You choose the name. Docker manages where it lives.</p>
+<p class="t" aria-live="polite"></p>
+<pre></pre>
+<div class="row"><div class="box c">🐳<b></b><small>container</small></div><div class="link"><span></span><i></i></div><div class="box v">💾<b></b><small>volume (pantry)</small></div></div>
+<p class="x"></p>
+<div class="ctrl"><button class="prev">← Back</button><span class="dots"></span><button class="next">Next →</button></div>
+<h3>The read command, part by part</h3>
+<pre>docker run --rm -v notes:/data alpine \
+  cat /data/file.txt</pre>
+<table>
+<tr><th>Part</th><th>Meaning</th></tr>
+<tr><td><code>docker run</code></td><td>Creates and starts a new container</td></tr>
+<tr><td><code>--rm</code></td><td>Removes the container when it finishes. The named volume stays.</td></tr>
+<tr><td><code>-v notes:/data</code></td><td>Mounts the volume <code>notes</code> at the folder <code>/data</code> inside the container</td></tr>
+<tr><td><code>alpine</code></td><td>The image: a very small Linux</td></tr>
+<tr><td><code>\</code></td><td>The command continues on the next line</td></tr>
+<tr><td><code>cat /data/file.txt</code></td><td>The command that runs inside: it prints the file</td></tr>
+</table>
+<p>Output: <code>hello</code></p>
+
+<h3>Another example: a JSON file</h3>
+<p>A volume stores any kind of file. Here we save a <code>.json</code> next to the <code>.txt</code>.</p>
+<pre># 1. Write the JSON into the volume
+echo '{"app": "example-app", "port": 8080}' |
+  docker run --rm -i -v notes:/data alpine \
+  sh -c 'cat > /data/config.json'
+
+# 2. Read it from a new container
+docker run --rm -v notes:/data alpine cat /data/config.json
+
+# 3. See both files
+docker run --rm -v notes:/data alpine ls /data</pre>
+<p>Step 2 prints <code>{"app": "example-app", "port": 8080}</code>.<br>Step 3 prints <code>config.json</code> and <code>file.txt</code>.</p>
+<p><code>-i</code> keeps the input open, so the container can receive the text sent by <code>echo</code> through the pipe (<code>|</code>).</p>
+</section>
+<section class="card demo" id="anon">
+<h2>2. Anonymous volume</h2>
+<p>You give only the path inside the container.</p>
+<p class="t" aria-live="polite"></p>
+<pre></pre>
+<div class="row"><div class="box c">🐳<b></b><small>container</small></div><div class="link"><span></span><i></i></div><div class="box v">💾<b></b><small>volume (pantry)</small></div></div>
+<p class="x"></p>
+<div class="ctrl"><button class="prev">← Back</button><span class="dots"></span><button class="next">Next →</button></div>
+<h3>The command, part by part</h3>
+<pre>docker run --name tmp -v /data alpine \
+  sh -c 'echo hi > /data/a.txt'</pre>
+<table>
+<tr><th>Part</th><th>Meaning</th></tr>
+<tr><td><code>--name tmp</code></td><td>Names the <b>container</b>, not the volume</td></tr>
+<tr><td><code>-v /data</code></td><td>Only a path, with no name before it, so Docker creates an anonymous volume</td></tr>
+<tr><td><code>alpine</code></td><td>The image: a very small Linux</td></tr>
+<tr><td><code>sh -c '…'</code></td><td>Runs a small shell command inside the container</td></tr>
+<tr><td><code>echo hi > /data/a.txt</code></td><td>Writes <code>hi</code> into a file in the volume</td></tr>
+</table>
+
+<h3>Another example: a JSON file</h3>
+<pre># 1. Write the JSON; Docker creates an anonymous volume
+echo '{"app": "example-app", "debug": true}' |
+  docker run -i --name tmp2 -v /data alpine \
+  sh -c 'cat > /data/config.json'
+
+# 2. Read it: borrow the volumes of tmp2
+docker run --rm --volumes-from tmp2 alpine cat /data/config.json
+
+# 3. Clean up the container and its volume
+docker rm -v tmp2</pre>
+<p>Step 2 prints <code>{"app": "example-app", "debug": true}</code>.</p>
+<p><b>Why <code>--volumes-from</code>?</b> The volume has no friendly name, so the easy way to reach it is through the container that created it. With a named volume, you just write its name.</p>
+</section>
+<section class="card demo" id="bind">
+<h2>3. Bind mount</h2>
+<p>A folder of your computer, connected to the container.</p>
+<p class="t" aria-live="polite"></p>
+<pre></pre>
+<div class="row"><div class="box c">🐳<b></b><small>container</small></div><div class="link"><span></span><i></i></div><div class="box v">📁<b></b><small>folder on your computer</small></div></div>
+<p class="x"></p>
+<div class="ctrl"><button class="prev">← Back</button><span class="dots"></span><button class="next">Next →</button></div>
+<h3>The command, part by part</h3>
+<pre>docker run --name c2 -v "$PWD/data:/data" alpine \
+  cat /data/file.txt</pre>
+<table>
+<tr><th>Part</th><th>Meaning</th></tr>
+<tr><td><code>--name c2</code></td><td>Names the container</td></tr>
+<tr><td><code>$PWD</code></td><td>The folder where you are now (<i>present working directory</i>)</td></tr>
+<tr><td><code>$PWD/data</code></td><td>Left of <code>:</code> is the folder on <b>your computer</b></td></tr>
+<tr><td><code>/data</code></td><td>Right of <code>:</code> is the folder <b>inside the container</b></td></tr>
+<tr><td>Quotes <code>"…"</code></td><td>Needed if your folder path has spaces</td></tr>
+<tr><td><code>cat /data/file.txt</code></td><td>Prints the file inside the container</td></tr>
+</table>
+
+<h3>Another example: a JSON file</h3>
+<pre># 1. Create the file on your computer
+mkdir -p data
+echo '{"app": "example-app", "port": 8080}' > data/config.json
+
+# 2. Read it from a container, read-only
+docker run --rm -v "$PWD/data:/data:ro" alpine cat /data/config.json</pre>
+<p>Step 2 prints <code>{"app": "example-app", "port": 8080}</code>. Edit the file on your computer, run step 2 again, and you see the change. You do not need to build an image.</p>
+<p><code>:ro</code> means <b>read-only</b>: the container can read your files but cannot change or delete them.</p>
+
+<h3>Where does the data live?</h3>
+<pre>Your computer
+├── data/                     ← bind mount: your folder, you can open it
+└── Docker storage            ← named and anonymous volumes
+    (on a Mac, inside Docker Desktop's Linux VM)</pre>
+<p><b>Careful:</b> without <code>:ro</code>, a container can change or delete the files in your folder. Share only the folder you need, and keep data with passwords out of Git.</p>
+</section>
+<section class="card demo" id="rm">
+<h2>4. ⚠️ docker volume rm</h2>
+<p>Deletes a volume and everything inside.</p>
+<p class="t" aria-live="polite"></p>
+<pre></pre>
+<div class="row"><div class="box c">🐳<b></b><small>container</small></div><div class="link"><span></span><i></i></div><div class="box v">💾<b></b><small>volume (pantry)</small></div></div>
+<p class="x"></p>
+<div class="ctrl"><button class="prev">← Back</button><span class="dots"></span><button class="next">Next →</button></div>
+</section>
+<section class="card demo" id="down">
+<h2>5. ⚠️ docker compose down -v</h2>
+<p>Stops a Compose project and deletes its volumes too.</p>
+<p class="t" aria-live="polite"></p>
+<pre></pre>
+<div class="row"><div class="box c">🐳<b></b><small>container</small></div><div class="link"><span></span><i></i></div><div class="box v">💾<b></b><small>volume (pantry)</small></div></div>
+<p class="x"></p>
+<div class="ctrl"><button class="prev">← Back</button><span class="dots"></span><button class="next">Next →</button></div>
+</section>
+<section class="card" id="three">
+<h2>6. Three SQL containers, sharing volumes</h2>
+<p>PostgreSQL is the SQL database here. A solid moving line means <b>running</b> and using the volume; a grey dotted line means <b>attached but stopped</b>.</p>
+<p id="t6" aria-live="polite"></p>
+<pre id="c6"></pre>
+<svg id="svg6" viewBox="0 0 600 270" role="img" aria-label="Containers and volumes for the current step"></svg>
+<p id="x6" class="x"></p>
+<div class="ctrl"><button id="p6">← Back</button><span id="d6"></span><button id="n6">Next →</button></div>
+<p><b>Remember:</b> never run two database servers on the same data files at the same time. To share data between running apps, they all connect to <b>one</b> database server through the network.</p>
+</section>
+</main>
+<script>
+const demos = {"named": [["Create the pantry", "docker volume create notes", "Docker creates an empty volume called <b>notes</b>. There is no container yet.", "no container", "off", "notes (empty)", "on", ""], ["A container writes", "docker run --name c1 -v notes:/data alpine \\\n  sh -c 'echo hello > /data/file.txt'", "The volume is mounted at <code>/data</code>. The container writes a file, then stops.", "c1", "on", "notes: file.txt", "on", "write"], ["Remove the container", "docker rm c1", "The served dish is gone. The <b>pantry still has the file</b>.", "c1 removed", "gone", "notes: file.txt", "on", ""], ["A new container reads", "docker run --rm -v notes:/data alpine \\\n  cat /data/file.txt", "A different container mounts the same name and prints <code>hello</code>.", "new container", "on", "notes: file.txt", "on", "read"]], "anon": [["The beginning", "docker volume ls", "No container and no volume for this example yet. The list shows nothing new.", "no container", "off", "no volume", "off", ""], ["Run without a name", "docker run --name tmp -v /data alpine \\\n  sh -c 'echo hi > /data/a.txt'", "Docker creates a volume with a <b>long random name</b> and the container writes into it.", "tmp", "on", "9f3c…e1a7: a.txt", "on", "write"], ["Look for it", "docker volume ls", "The container has stopped. You see only the random name, so it is hard to know what is inside.", "tmp (stopped)", "off", "9f3c…e1a7: a.txt", "on", ""], ["Run another one", "docker run --rm -v /data alpine ls /data", "It does <b>not</b> reuse the old volume. Docker creates a new empty one, and <code>--rm</code> removes it at the end.", "new container", "on", "another volume (empty)", "on", "read"], ["Remove with its volume", "docker rm -v tmp", "<code>-v</code> removes the container <b>and</b> its anonymous volume. Without <code>-v</code>, the volume stays and uses disk space.", "tmp removed", "gone", "9f3c…e1a7 removed", "gone", ""]], "bind": [["Make a folder", "mkdir data\necho hello > data/file.txt", "The folder and the file are on <b>your computer</b>. You manage them.", "no container", "off", "./data: file.txt", "on", ""], ["The container reads it", "docker run --name c2 -v \"$PWD/data:/data\" alpine \\\n  cat /data/file.txt", "The container sees your folder at <code>/data</code> and prints <code>hello</code>.", "c2", "on", "./data: file.txt", "on", "read"], ["The container writes", "docker run --rm -v \"$PWD/data:/data\" alpine \\\n  sh -c 'echo bye > /data/new.txt'", "<code>new.txt</code> appears in the folder on your computer.", "another container", "on", "./data: file.txt, new.txt", "on", "write"], ["Remove the containers", "docker rm c2", "Your folder and files stay. Docker does not delete them.", "c2 removed", "gone", "./data: file.txt, new.txt", "on", ""]], "rm": [["A container uses the volume", "docker run --name c3 -v notes:/data alpine true", "The container ran and stopped, but it still exists and refers to <b>notes</b>.", "c3 (stopped)", "off", "notes: file.txt", "on", ""], ["Docker protects it", "docker volume rm notes", "Error: <b>volume is in use</b>. Even a stopped container blocks the removal.", "c3 (stopped)", "off", "notes: file.txt", "on", ""], ["Remove the container first", "docker rm c3", "Now no container uses the volume.", "c3 removed", "gone", "notes: file.txt", "on", ""], ["Delete the volume", "docker volume rm notes", "The data is <b>deleted</b>. There is no undo, so make a backup first.", "c3 removed", "gone", "notes deleted", "gone", ""]], "down": [["Start the project", "docker compose up -d", "<code>compose.yaml</code> starts a database with a volume called <b>pgdata</b>.", "db", "on", "pgdata: tables", "on", "write"], ["Safe stop", "docker compose down", "Containers and networks are removed. <b>The volume stays.</b>", "db removed", "gone", "pgdata: tables", "on", ""], ["Start again", "docker compose up -d", "A new container finds the same data.", "db (new)", "on", "pgdata: tables", "on", "read"], ["Delete everything", "docker compose down -v", "<code>-v</code> also removes the project's named and anonymous volumes. <b>The data is lost.</b> Bind mounts and external volumes stay.", "db removed", "gone", "pgdata deleted", "gone", ""]]};
+for (const card of document.querySelectorAll('.demo')) {
+  const steps = demos[card.id], q = s => card.querySelector(s);
+  let i = 0;
+  const draw = () => {
+    const [title, cmd, text, cl, cs, vl, vs, arrow] = steps[i];
+    q('.t').innerHTML = `<b>Step ${i + 1}: ${title}</b>`;
+    q('pre').textContent = cmd;
+    q('.x').innerHTML = text;
+    q('.c').className = 'box c ' + cs;
+    q('.c b').textContent = cl;
+    q('.v').className = 'box v ' + vs;
+    q('.v b').textContent = vl;
+    q('.link').className = 'link ' + arrow;
+    q('.link span').textContent = arrow ? arrow + 's' : '';
+    q('.dots').textContent = steps.map((_, n) => n === i ? '●' : '○').join('');
+    q('.prev').disabled = i === 0;
+    q('.next').textContent = i === steps.length - 1 ? '↺ Start again' : 'Next →';
+  };
+  q('.prev').onclick = () => { i--; draw(); };
+  q('.next').onclick = () => { i = (i + 1) % steps.length; draw(); };
+  draw();
+}
+document.getElementById('theme').onclick = () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('aws-theme', dark ? 'dark' : 'light'); } catch (e) {}
+};
+</script>
+<script>
+(() => {
+const steps = [["Create c1", "docker create --name c1 -e POSTGRES_PASSWORD=change-me postgres:17", "c1 is created without <code>-v</code>. It is not running yet. (The PostgreSQL image adds an anonymous volume by itself; the diagram does not show it.)", [["stop", 0], null, null], ["off", "off"]], ["Create volume v1", "docker volume create v1", "A new, empty pantry. No container uses it yet.", [["stop", 0], null, null], ["on", "off"]], ["Attach c1 to v1", "docker rm -v c1\ndocker create --name c1 -e POSTGRES_PASSWORD=change-me \\\n  -v v1:/var/lib/postgresql/data postgres:17\ndocker start c1", "We remove c1 and create it again with <code>-v</code>. c1 runs and writes its database into v1.", [["run", 1], null, null], ["on", "off"]], ["Create c2", "docker create --name c2 -e POSTGRES_PASSWORD=change-me postgres:17", "c2 exists, without v1.", [["run", 1], ["stop", 0], null], ["on", "off"]], ["Attach c2 to v1", "docker stop c1\ndocker rm -v c2\ndocker create --name c2 -e POSTGRES_PASSWORD=change-me \\\n  -v v1:/var/lib/postgresql/data postgres:17\ndocker start c2", "<b>Stop c1 first.</b> Now c2 runs and finds the data that c1 wrote.", [["stop", 1], ["run", 1], null], ["on", "off"]], ["Create c3", "docker create --name c3 -e POSTGRES_PASSWORD=change-me postgres:17", "c3 exists, without v1. c2 is still the only one running.", [["stop", 1], ["run", 1], ["stop", 0]], ["on", "off"]], ["Detach c2 from v1", "docker stop c2\ndocker rm c2\ndocker create --name c2 -e POSTGRES_PASSWORD=change-me postgres:17", "c2 is removed and created again without <code>-v</code>. The named volume v1 keeps its data.", [["stop", 1], ["stop", 0], ["stop", 0]], ["on", "off"]], ["Attach c3 to v1", "docker rm -v c3\ndocker create --name c3 -e POSTGRES_PASSWORD=change-me \\\n  -v v1:/var/lib/postgresql/data postgres:17\ndocker start c3", "c3 now runs with the same data.", [["stop", 1], ["stop", 0], ["run", 1]], ["on", "off"]], ["Create volume v2", "docker volume create v2", "A second pantry, empty.", [["stop", 1], ["stop", 0], ["run", 1]], ["on", "on"]], ["Copy from v1 to v2", "docker stop c3\ndocker run --rm -v v1:/from:ro -v v2:/to alpine \\\n  cp -a /from/. /to/", "<b>Stop the database first</b>, so the files do not change during the copy. A small helper container copies everything. <code>cp -a</code> keeps owners and permissions.", [["stop", 1], ["stop", 0], ["stop", 1]], ["on", "on"]], ["Delete v1", "docker rm c1 c3\ndocker volume rm v1", "⚠️ Docker does not delete a volume while a container uses it, even a stopped one. So we remove c1 and c3 first. Check that v2 is correct before you delete v1.", [null, ["stop", 0], null], ["gone", "on"]], ["Attach c1, c2 and c3 to v2", "docker rm -v c2\ndocker create --name c1 -e POSTGRES_PASSWORD=change-me \\\n  -v v2:/var/lib/postgresql/data postgres:17\ndocker create --name c2 -e POSTGRES_PASSWORD=change-me \\\n  -v v2:/var/lib/postgresql/data postgres:17\ndocker create --name c3 -e POSTGRES_PASSWORD=change-me \\\n  -v v2:/var/lib/postgresql/data postgres:17\ndocker start c1", "All three are attached to v2, but <b>only c1 runs</b>. To use another one, stop c1 first, then start it.", [["run", 2], ["stop", 2], ["stop", 2]], ["gone", "on"]]];
+const $ = id => document.getElementById(id);
+const box = (x, y, cls, icon, name, note) =>
+  `<g class="n ${cls}"><rect x="${x - 75}" y="${y}" width="150" height="68" rx="12"/><text x="${x}" y="${y + 29}">${icon} ${name}</text><text class="s" x="${x}" y="${y + 50}">${note}</text></g>`;
+let i = 0;
+function draw() {
+  const [title, cmd, text, cs, vs] = steps[i];
+  const cx = [100, 300, 500], vx = [200, 400];
+  let svg = '';
+  cs.forEach((c, n) => {
+    if (c && c[1]) svg += `<line class="l ${c[0]}" x1="${cx[n]}" y1="78" x2="${vx[c[1] - 1]}" y2="190"/>`;
+  });
+  if (title.startsWith('Copy')) svg += '<line class="l run" x1="277" y1="224" x2="323" y2="224"/>';
+  cs.forEach((c, n) => {
+    const gone = !c && i >= 10;
+    svg += box(cx[n], 10, c ? c[0] : gone ? 'gone' : 'off', '🐳', 'c' + (n + 1),
+      c ? (c[0] === 'run' ? 'running' : 'stopped') : gone ? 'removed' : 'not created');
+  });
+  vs.forEach((v, n) => {
+    const data = v === 'on' && (n === 0 ? i >= 2 : i >= 9);
+    svg += box(vx[n], 190, v, '💾', 'v' + (n + 1), v === 'gone' ? 'deleted' : v === 'off' ? 'not created' : data ? 'has data' : 'empty');
+  });
+  $('svg6').innerHTML = svg;
+  $('t6').innerHTML = `<b>Step ${i + 1} of ${steps.length}: ${title}</b>`;
+  $('c6').textContent = cmd;
+  $('x6').innerHTML = text;
+  $('d6').textContent = `${i + 1} / ${steps.length}`;
+  $('p6').disabled = i === 0;
+  $('n6').textContent = i === steps.length - 1 ? '↺ Start again' : 'Next →';
+}
+$('p6').onclick = () => { i--; draw(); };
+$('n6').onclick = () => { i = (i + 1) % steps.length; draw(); };
+draw();
+})();
+</script>
+</body>
+</html>
