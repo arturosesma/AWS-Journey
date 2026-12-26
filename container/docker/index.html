@@ -450,6 +450,22 @@ docker logs --since 10m web # last 10 minutes</pre>
 <li><b>Bind mount:</b> I choose and manage a folder on my computer. Good for code during development.</li>
 </ul>
 <div class="tip"><b>Kitchen idea:</b> a named volume is a labeled jar in the pantry, an anonymous one is a jar with no label, and a bind mount is my own shelf from home.</div>
+<h3>docker build: name, tag, Dockerfile and context</h3>
+<p><b>Build an image with this name and tag, using the Dockerfile and files in this folder.</b></p>
+<pre>docker build -t toy-travel:1.0 -f travel/Dockerfile travel
+#             └ name:tag      └ which Dockerfile   └ context (files for COPY)</pre>
+<table>
+<tr><th>You want</th><th>Command (from <code>toy-dns</code>)</th></tr>
+<tr><td>Build from inside the folder</td><td><code>cd travel</code> then <code>docker build -t toy-travel .</code></td></tr>
+<tr><td>Build from outside</td><td><code>docker build -t toy-travel ./travel</code></td></tr>
+<tr><td>A Dockerfile with another name</td><td><code>docker build -t toy-travel -f travel/Dockerfile.dev travel</code></td></tr>
+</table>
+<ul>
+<li>The dot is the <b>build context</b>: the folder whose files <code>COPY</code> can use. By default, Docker looks for a file named <code>Dockerfile</code> there.</li>
+<li>Without a tag, Docker uses <code>latest</code>.</li>
+<li>🎯 <b>Trap:</b> <code>COPY</code> looks in the context, not next to the Dockerfile.</li>
+</ul>
+<div class="tip"><b>Kitchen idea:</b> <code>-f</code> is which recipe to read, and the context is which shelf the chef can take ingredients from.</div>
 </section>
 
 </main>

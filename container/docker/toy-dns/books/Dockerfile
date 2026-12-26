@@ -1,4 +1,4 @@
-FROM nginx:alpine
+FROM nginx:alpine AS books
 
 # The folder where Nginx looks for web pages
 WORKDIR /usr/share/nginx/html
@@ -8,3 +8,4 @@ COPY index.html ./
 
 EXPOSE 80
 
+LABEL version="1.0"
