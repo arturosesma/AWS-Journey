@@ -72,6 +72,12 @@ a{color:var(--blue)}
 @media(max-width:700px){.row,.fhost{flex-direction:column;align-items:stretch}.fhost{flex:none}.link i{display:none}}
 @media(prefers-reduced-motion:reduce){.link.on i::after{animation:none}}
 .more{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;border-radius:8px;padding:8px 14px;font-weight:600}
+.chips{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.chip{border:2px solid var(--blue);border-radius:20px;padding:2px 14px;font-size:14px;opacity:.25;transition:.4s}
+.chip.on{opacity:1;background:var(--soft)}
+#kcont.gone{opacity:.6;border:2px dashed #d64545;background:transparent}
+#kdots{letter-spacing:6px;color:var(--blue)}
+#ktext{min-height:52px}
 </style>
 <script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
@@ -247,6 +253,7 @@ docker compose up -d --scale worker=3</pre>
     <button class="node" data-k="dockerfile">📄 Dockerfile</button>
     <button class="node" data-k="cli">⌨️ Docker CLI</button>
     <button class="node" data-k="desktop">🖱️ Docker Desktop</button>
+    <button class="node" data-k="compose">🧩 Docker Compose</button>
   </div>
   <div class="arrow">commands<br>→</div>
   <div class="zone hostbox"><button class="node host" data-k="host">🖥️ DOCKER HOST ⓘ</button>
@@ -304,8 +311,33 @@ docker compose up -d --scale worker=3</pre>
 </div>
 </section>
 
+<section class="card" id="cflow">
+<h2>5. The Docker Compose flow</h2>
+<p id="ktitle" aria-live="polite"></p>
+<pre id="kcmd"></pre>
+<div class="row">
+  <div class="box" data-k-on="1 2">🧩<b>compose.yaml</b><small>+ your code</small></div>
+  <div class="link" data-k-on="2"><span>build</span><i></i></div>
+  <div class="fhost"><small>🖥️ Docker host</small>
+    <div class="box" data-k-on="2 4">📦<b>Images</b><small>built or pulled</small></div>
+    <div class="link" data-k-on="4"><span>up</span><i></i></div>
+    <div class="box" data-k-on="4 5" id="kcont">🐳<b>Containers</b><small id="ksub">fe · be · db</small></div>
+  </div>
+  <div class="link back" data-k-on="5"><span>request</span><i></i></div>
+  <div class="box" data-k-on="5">💻<b>Your computer</b><small>localhost:8080</small></div>
+</div>
+<div class="chips"><span class="chip" data-k-on="3 4 5">🔌 network</span><span class="chip" data-k-on="3 4 5 6">💾 volume</span></div>
+<p id="ktext"></p>
+<div class="ctrl">
+  <button id="kprev">← Back</button>
+  <span id="kdots"></span>
+  <button id="knext">Next →</button>
+</div>
+<p><a class="more" href="docker-compose.html">See more details: Docker Compose →</a></p>
+</section>
+
 <section class="card">
-<h2>5. Notes</h2>
+<h2>6. Notes</h2>
 <h3>Container vs. virtual machine</h3>
 <table>
 <tr><th></th><th>Container</th><th>Virtual machine</th></tr>
@@ -326,7 +358,7 @@ docker images                           # list local images</pre>
 </section>
 
 <section class="card">
-<h2>6. My notes</h2>
+<h2>7. My notes</h2>
 <p><i>Write here what you learn, in your own words.</i></p>
 <h3>What is a runtime?</h3>
 <p>A <b>runtime</b> is the software a program needs <i>while it is running</i>. The word has two common meanings here:</p>
@@ -423,6 +455,7 @@ docker logs --since 10m web # last 10 minutes</pre>
 </main>
 <script>
 const info = {
+  compose: ['Docker Compose 🧩 (the order sheet)', 'Describes several containers in one file, <code>compose.yaml</code>. With <code>docker compose up -d --build</code> it builds the images, creates the network and volumes, and starts everything.<br><br><a class="more" href="docker-compose.html">See more details: Docker Compose →</a>'],
   dockerfile: ['Dockerfile 📄 (the recipe)', 'A plain text file with the <b>instructions to build an image</b>. Docker reads it from top to bottom, for example: start from a base image (<code>FROM</code>), copy your code (<code>COPY</code>), install libraries (<code>RUN</code>) and define the start command (<code>CMD</code>).<br><br><a class="more" href="dockerfile.html">See more details: Dockerfile →</a>'],
   desktop: ['Docker Desktop 🖱️', 'You can also communicate with Docker through the <b>Docker Desktop</b> window: start and stop containers, read logs and see images and volumes with clicks. Like the CLI, it sends your requests to the <b>daemon</b>.<br><br>Docker Desktop is more than a window: the app also installs the daemon (inside a small Linux VM on a Mac) and the CLI.'],
   host: ['Docker host 🍳 (the kitchen)', 'The machine where Docker runs your containers. Inside this kitchen works the <b>daemon</b> (the chef), who uses <b>images</b> (recipes), makes <b>containers</b> (dishes), and manages <b>volumes</b> and <b>networks</b>.<br><br>When you download <b>Docker Desktop</b> on a Mac or Windows, this is the big piece you get: it sets up a small Linux virtual machine that works as the host, with the daemon inside. It also installs the <b>CLI</b> (the waiter). On a Linux server, you usually install Docker Engine, and the server itself is the host.'],
@@ -609,6 +642,39 @@ function draw() {
 document.getElementById('prev').onclick = () => { step--; draw(); };
 document.getElementById('next').onclick = () => { step = (step + 1) % steps.length; draw(); };
 draw();
+</script>
+<script>
+(() => {
+const steps = [
+  ['Describe the app', 'cat compose.yaml', 'You write one <b>compose.yaml</b> with your services: for example frontend, backend and database. Nothing is running yet.'],
+  ['Build the images', 'docker compose build', 'Compose builds an image for every service that has <code>build:</code>. Services with <code>image:</code> are downloaded when needed.'],
+  ['Prepare network and volumes', 'docker compose up -d', '<code>up</code> first creates a private <b>network</b> and the <b>volumes</b> you declared.'],
+  ['Start the containers', 'docker compose up -d', 'Then it creates and starts the containers, following <code>depends_on</code>. They find each other by <b>service name</b>.'],
+  ['Use the application', 'curl http://localhost:8080\ndocker compose logs -f', 'Your computer reaches the published port. You can follow the logs of all services together.'],
+  ['Stop everything', 'docker compose down', 'Containers and network are removed. <b>Images and named volumes stay</b>, so your data is safe. Only <code>down -v</code> deletes the volumes.']
+];
+const $ = id => document.getElementById(id);
+let i = 0;
+function draw() {
+  const [title, cmd, text] = steps[i], n = String(i + 1);
+  $('ktitle').innerHTML = `<b>Step ${n}: ${title}</b>`;
+  $('kcmd').textContent = cmd;
+  $('ktext').innerHTML = text;
+  for (const el of document.querySelectorAll('#cflow [data-k-on]')) {
+    const list = el.dataset.kOn.split(' ').map(Number);
+    el.classList.toggle('on', list.includes(i + 1));
+    el.classList.toggle('seen', el.classList.contains('box') && Math.min(...list) <= i + 1);
+  }
+  $('kcont').classList.toggle('gone', i === 5);
+  $('ksub').textContent = i === 5 ? 'removed' : 'fe · be · db';
+  $('kdots').textContent = steps.map((_, k) => k === i ? '●' : '○').join('');
+  $('kprev').disabled = i === 0;
+  $('knext').textContent = i === steps.length - 1 ? '↺ Start again' : 'Next →';
+}
+$('kprev').onclick = () => { i--; draw(); };
+$('knext').onclick = () => { i = (i + 1) % steps.length; draw(); };
+draw();
+})();
 </script>
 </body>
 </html>

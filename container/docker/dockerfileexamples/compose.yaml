@@ -1,0 +1,71 @@
+# Runs the six examples together:  docker compose up -d --build
+name: six-demos
+
+services:
+  frontend:
+    build: ./01-frontend
+    networks: [appnet]
+    volumes:
+      - shared:/shared
+    ports:
+      - "8080:80"
+
+  backend:
+    build: ./02-backend
+    networks: [appnet]
+    volumes:
+      - shared:/shared
+    ports:
+      - "8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    build: ./03-database
+    networks: [appnet]
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - shared:/shared
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      retries: 10
+
+  cache:
+    build: ./04-cache
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  worker:
+    build: ./05-worker
+    environment:
+      QUEUE_HOST: cache   # in this demo the cache is also the queue
+    depends_on:
+      cache:
+        condition: service_healthy
+
+  batch:
+    build: ./06-batch
+    volumes:
+      - ./06-batch/models:/app/models
+
+networks:
+  appnet:              # frontend, backend and database
+    name: appnet       # real name in Docker (without the project prefix)
+    driver: bridge     # private network on one machine
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16   # range of private IPs
+
+volumes:
+  dbdata:     # private: database files
+  shared:     # common folder of the first three services

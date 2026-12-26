@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker Compose</title>
+<style>
+:root{--bg:#eef6fd;--card:#fff;--tx:#10243a;--mu:#5b7188;--line:#d3e4f3;--blue:#1d63ed;--navy:#00245d;--soft:#e5f0ff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:34px 20px 60px}
+.wrap{max-width:860px;margin:0 auto}
+header a{color:#cfe2ff;font-size:14px}
+header h1{margin:10px 0 4px;font-size:34px}
+header p{margin:0;opacity:.9}
+main{max-width:860px;margin:-32px auto 0;padding:0 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 6px 20px #00245d14}
+h2{margin:0 0 10px;font-size:21px;color:var(--navy)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#0b1a33;color:#e6efff;padding:14px;border-radius:10px;overflow:auto;font:13px/1.6 ui-monospace,Menlo,monospace}
+.tip{border-left:4px solid var(--blue);background:var(--soft);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+a{color:var(--blue)}
+
+:root.dark{--bg:#0a1220;--card:#121d30;--tx:#e3ecf8;--mu:#93a8c2;--line:#26395a;--blue:#4c8dff;--navy:#a9c8ff;--soft:#1a2b47}
+:root.dark header{background:linear-gradient(135deg,#050d1f,#12306e)}
+#theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
+h3{margin:18px 0 6px;font-size:16px}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+details{margin:6px 0}
+#theme{float:right;font:inherit;font-size:14px;color:#fff;background:#ffffff22;border:1px solid #ffffff55;border-radius:8px;padding:4px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.svc{border:2px solid var(--blue);border-radius:12px;padding:10px 4px;text-align:center;font-weight:700;transition:.4s}
+.svc small{display:block;font-weight:400;color:var(--mu)}
+.svc.off{opacity:.3}
+.svc.built{border-style:dashed}
+.svc.run{background:var(--soft)}
+.svc.exit{border-color:#2e9e5b}
+.res{display:flex;gap:10px;flex-wrap:wrap}
+.res span{border:2px solid var(--blue);border-radius:20px;padding:2px 14px;font-size:14px}
+.res span.off{opacity:.3}
+.x{min-height:52px}
+.ctrl{display:flex;justify-content:space-between;align-items:center}
+.ctrl button{font:inherit;cursor:pointer;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 16px}
+.ctrl button:disabled{opacity:.35;cursor:default}
+h3{margin:20px 0 6px;font-size:16px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+</head>
+<body>
+<header><div class="wrap"><button id="theme">🌓 Theme</button><a href="index.html">← Back to Docker</a><h1>🧩 Docker Compose</h1><p>One file, one command, six containers.</p></div></header>
+<main>
+<section class="card">
+<h2>1. Introduction: what is Docker Compose?</h2>
+<p><b>Docker Compose</b> describes several containers in one file, <code>compose.yaml</code>, and manages them together. It builds images, creates networks and volumes, and starts the containers.</p>
+<div class="tip"><b>Kitchen idea:</b> it is the order sheet for a whole table: one order, and every dish gets prepared.</div>
+</section>
+<section class="card">
+<h2>2. From one file to six containers</h2>
+<p id="t" aria-live="polite"></p>
+<pre id="c"></pre>
+<div class="res"><span id="net">🔌 appnet + default</span><span id="vol">💾 dbdata + shared</span></div>
+<div class="grid" id="g"></div>
+<p id="x" class="x"></p>
+<div class="ctrl"><button id="prev">← Back</button><span id="n"></span><button id="next">Next →</button></div>
+<h3>File directory structure</h3>
+<pre>container/docker/dockerfileexamples/
+├── compose.yaml        ← describes the six services
+├── .env.example        ← copy it to .env (never commit .env)
+├── 01-frontend/
+│   ├── Dockerfile
+│   └── index.html
+├── 02-backend/
+│   ├── Dockerfile
+│   └── app.py
+├── 03-database/
+│   ├── Dockerfile
+│   └── init.sql
+├── 04-cache/
+│   ├── Dockerfile
+│   └── redis.conf
+├── 05-worker/
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   └── worker.py
+└── 06-batch/
+    ├── Dockerfile
+    ├── data.csv
+    └── train.py</pre>
+</section>
+<section class="card">
+<h2>3. The compose.yaml file</h2>
+<p>It lives in <code>dockerfileexamples/compose.yaml</code>, next to the six folders.</p>
+<pre># Runs the six examples together:  docker compose up -d --build
+name: six-demos
+
+services:
+  frontend:
+    build: ./01-frontend
+    networks: [appnet]
+    volumes:
+      - shared:/shared
+    ports:
+      - &quot;8080:80&quot;
+
+  backend:
+    build: ./02-backend
+    networks: [appnet]
+    volumes:
+      - shared:/shared
+    ports:
+      - &quot;8000:8000&quot;
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    build: ./03-database
+    networks: [appnet]
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the .env file}
+    ports:
+      - &quot;127.0.0.1:5432:5432&quot;
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - shared:/shared
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;pg_isready&quot;, &quot;-h&quot;, &quot;127.0.0.1&quot;, &quot;-U&quot;, &quot;postgres&quot;]
+      interval: 5s
+      retries: 10
+
+  cache:
+    build: ./04-cache
+    ports:
+      - &quot;127.0.0.1:6379:6379&quot;
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;]
+      interval: 5s
+      retries: 10
+
+  worker:
+    build: ./05-worker
+    environment:
+      QUEUE_HOST: cache   # in this demo the cache is also the queue
+    depends_on:
+      cache:
+        condition: service_healthy
+
+  batch:
+    build: ./06-batch
+    volumes:
+      - ./06-batch/models:/app/models
+
+networks:
+  appnet:              # frontend, backend and database
+    name: appnet       # real name in Docker (without the project prefix)
+    driver: bridge     # private network on one machine
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16   # range of private IPs
+
+volumes:
+  dbdata:     # private: database files
+  shared:     # common folder of the first three services
+</pre>
+<table><tr><th>Service</th><th>Port</th><th>What it does</th></tr>
+<tr><td><code>frontend</code></td><td>8080</td><td>Your web page on Nginx</td></tr>
+<tr><td><code>backend</code></td><td>8000</td><td>The Python API; waits for the database to be healthy</td></tr>
+<tr><td><code>database</code></td><td>5432 (only your computer)</td><td>PostgreSQL with a volume and a healthcheck</td></tr>
+<tr><td><code>cache</code></td><td>6379 (only your computer)</td><td>Redis; also the queue in this demo</td></tr>
+<tr><td><code>worker</code></td><td>none</td><td>Waits for tasks in the queue</td></tr>
+<tr><td><code>batch</code></td><td>none</td><td>Trains a model, saves it in a folder and stops</td></tr>
+</table>
+<h3>Networks and volumes</h3>
+<pre>network appnet:   frontend ── backend ── database     volume shared: all three
+network default:  cache ── worker      batch          volume dbdata: only database</pre>
+<table><tr><th>Line</th><th>Meaning</th></tr>
+<tr><td><code>name: appnet</code></td><td>Without it, Docker would call the network <code>six-demos_appnet</code></td></tr>
+<tr><td><code>driver: bridge</code></td><td>A private network on one machine. It is already the default.</td></tr>
+<tr><td><code>ipam</code></td><td>IP address management</td></tr>
+<tr><td><code>subnet</code></td><td>The range of IPs for the containers. Optional: use it only if you need specific addresses, and it must not overlap other networks.</td></tr>
+</table>
+<p>Services on different networks cannot reach each other. <code>shared</code> is a common folder at <code>/shared</code>. The backend runs as <code>nobody</code>, so with this setup it can read that folder but cannot write in it.</p>
+<p>Try it:</p>
+<pre>docker compose exec database sh -c 'echo hello > /shared/note.txt'
+docker compose exec backend cat /shared/note.txt</pre>
+<h3>Run it</h3>
+<pre>cd container/docker/dockerfileexamples
+cp .env.example .env
+docker compose up -d --build
+docker compose ps -a
+docker compose exec cache redis-cli lpush tasks "resize photo 1"
+docker compose logs worker
+docker compose down</pre>
+<p>Ports 8080, 8000, 5432 and 6379 must be free. Stop older practice containers first.</p>
+<div class="tip">🎯 <b>Interview traps:</b> <code>depends_on</code> alone only sets the start order; to wait until a service is ready, use a <code>healthcheck</code> with <code>condition: service_healthy</code>. Write <code>docker compose</code> (with a space); <code>docker-compose</code> is the old tool. In a real project, use a separate queue, because a cache can delete data when its memory is full.</div>
+</section>
+<section class="card">
+<h2>4. Glossary</h2>
+<h3>Keywords in compose.yaml</h3>
+<table><tr><th>Word</th><th>Meaning</th></tr>
+<tr><td><code>name</code></td><td>Name of the project</td></tr>
+<tr><td><code>services</code></td><td>The containers you want to run</td></tr>
+<tr><td><code>build</code></td><td>Folder with a Dockerfile to build the image</td></tr>
+<tr><td><code>context</code></td><td>Folder whose files the build can use</td></tr>
+<tr><td><code>dockerfile</code></td><td>Dockerfile name, if it is not the default</td></tr>
+<tr><td><code>image</code></td><td>Ready-made image to download, or the name for a built one</td></tr>
+<tr><td><code>ports</code></td><td>Publishes ports: computer:container</td></tr>
+<tr><td><code>expose</code></td><td>Documents ports used between services</td></tr>
+<tr><td><code>environment</code></td><td>Environment variables</td></tr>
+<tr><td><code>env_file</code></td><td>File with variables to pass into the container</td></tr>
+<tr><td><code>volumes</code></td><td>Mounts volumes or folders; at the top level, declares named volumes</td></tr>
+<tr><td><code>networks</code></td><td>Which networks a service joins</td></tr>
+<tr><td><code>depends_on</code></td><td>Start order between services</td></tr>
+<tr><td><code>condition</code></td><td>What to wait for, for example service_healthy</td></tr>
+<tr><td><code>healthcheck</code></td><td>Command that says if a container is ready</td></tr>
+<tr><td><code>restart</code></td><td>What to do when a container stops, for example unless-stopped</td></tr>
+<tr><td><code>command</code></td><td>Replaces the CMD of the image</td></tr>
+<tr><td><code>entrypoint</code></td><td>Replaces the ENTRYPOINT of the image</td></tr>
+<tr><td><code>container_name</code></td><td>Fixed container name (then you cannot scale it)</td></tr>
+<tr><td><code>profiles</code></td><td>Services that start only when you ask for that profile</td></tr>
+</table>
+<h3>Commands and options</h3>
+<table><tr><th>Word</th><th>Meaning</th></tr>
+<tr><td><code>up</code></td><td>Creates and starts the services</td></tr>
+<tr><td><code>-d</code></td><td>Detached: runs in the background</td></tr>
+<tr><td><code>--build</code></td><td>Builds the images before starting</td></tr>
+<tr><td><code>build</code></td><td>Only builds the images</td></tr>
+<tr><td><code>pull</code></td><td>Downloads ready-made images</td></tr>
+<tr><td><code>ps</code></td><td>Shows the status of the services</td></tr>
+<tr><td><code>logs</code></td><td>Shows the output; add -f to follow</td></tr>
+<tr><td><code>exec</code></td><td>Runs a command inside a running service</td></tr>
+<tr><td><code>run</code></td><td>Runs a one-time container for a service</td></tr>
+<tr><td><code>stop</code></td><td>Stops containers but keeps them</td></tr>
+<tr><td><code>start</code></td><td>Starts stopped containers</td></tr>
+<tr><td><code>restart (command)</code></td><td>Restarts services</td></tr>
+<tr><td><code>down</code></td><td>Removes containers and networks</td></tr>
+<tr><td><code>down -v</code></td><td>Also removes volumes: the data is lost</td></tr>
+<tr><td><code>config</code></td><td>Checks the file and shows the final result</td></tr>
+<tr><td><code>--scale</code></td><td>Runs several copies, for example --scale worker=3</td></tr>
+</table>
+</section>
+</main>
+<script>
+const names = ["frontend", "backend", "database", "cache", "worker", "batch"], steps = [["Prepare the password", "cd container/docker/dockerfileexamples\ncp .env.example .env", "Compose reads <code>.env</code> automatically. Edit the password; this file stays out of Git.", ["off", "off", "off", "off", "off", "off"], "", ""], ["Build the six images", "docker compose build", "One command builds every service that has <code>build:</code>.", ["built", "built", "built", "built", "built", "built"], "", ""], ["Create networks and volumes", "docker compose up -d", "<code>up</code> first creates two networks (<code>appnet</code> and the default one) and two volumes (<code>dbdata</code> and <code>shared</code>).", ["built", "built", "built", "built", "built", "built"], "network", "volume"], ["Start database and cache", "docker compose up -d", "They have no dependencies, so they can start. Compose waits until they are <b>healthy</b>.", ["built", "built", "run", "run", "built", "built"], "network", "volume"], ["Start the rest", "docker compose ps -a", "Now <b>backend</b> and <b>worker</b> start. <b>frontend</b> and <b>batch</b> depend on nobody, so in reality they may start earlier.", ["run", "run", "run", "run", "run", "run"], "network", "volume"], ["The batch job finishes", "docker compose logs batch", "<b>batch</b> saves its model and stops with exit code 0. That is normal for a job.", ["run", "run", "run", "run", "run", "exit"], "network", "volume"], ["Stop everything", "docker compose down", "Containers and network are removed. <b>The volume and the images stay</b>. <code>down -v</code> would also delete the data.", ["built", "built", "built", "built", "built", "built"], "", "volume"]];
+const label = {off: 'not created', built: 'image ready', run: 'running', exit: 'finished ✔'};
+const $ = id => document.getElementById(id);
+let i = 0;
+function draw() {
+  const [title, cmd, text, states, net, vol] = steps[i];
+  $('t').innerHTML = `<b>Step ${i + 1} of ${steps.length}: ${title}</b>`;
+  $('c').textContent = cmd;
+  $('x').innerHTML = text;
+  $('g').innerHTML = names.map((name, k) => `<div class="svc ${states[k]}">${name}<small>${label[states[k]]}</small></div>`).join('');
+  $('net').className = net ? '' : 'off';
+  $('vol').className = vol ? '' : 'off';
+  $('n').textContent = `${i + 1} / ${steps.length}`;
+  $('prev').disabled = i === 0;
+  $('next').textContent = i === steps.length - 1 ? '↺ Start again' : 'Next →';
+}
+$('prev').onclick = () => { i--; draw(); };
+$('next').onclick = () => { i = (i + 1) % steps.length; draw(); };
+draw();
+$('theme').onclick = () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('aws-theme', dark ? 'dark' : 'light'); } catch (e) {}
+};
+</script>
+</body>
+</html>
