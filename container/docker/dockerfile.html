@@ -282,7 +282,15 @@ docker run --rm -v &quot;$PWD/models:/app/models&quot; example-job</pre>
 <table><tr><th>Keyword</th><th>Purpose</th></tr>
 <tr><td><code>FROM</code></td><td>Chooses the base image. It starts every build stage.</td></tr>
 <tr><td><code>AS</code></td><td>Gives a name to a stage, used in multi-stage builds.</td></tr>
-<tr><td><code>WORKDIR</code></td><td>Sets the working folder.</td></tr>
+<tr><td><code>WORKDIR</code></td><td>Sets the working folder.<br><b>It is a path <u>inside the container</u> (inside the image's file system). It is NOT the place where the image is stored on your computer.</b><br><br><b>It is like <code>cd</code></b>, with two differences: it creates the folder if it does not exist, and it stays for the next instructions and for the running container.
+<br>🎯 <b>Interview trap:</b> <code>cd</code> inside <code>RUN</code> does not stay, because each <code>RUN</code> starts fresh.
+<pre># Wrong idea
+RUN cd /app
+RUN touch a.txt       # a.txt is NOT in /app
+
+# Right
+WORKDIR /app
+RUN touch a.txt       # a.txt is in /app</pre></td></tr>
 <tr><td><code>COPY</code></td><td>Copies files from your folder (or another stage) into the image.</td></tr>
 <tr><td><code>ADD</code></td><td>Like COPY, and it can also extract local archives and download URLs. Prefer COPY.</td></tr>
 <tr><td><code>RUN</code></td><td>Runs a command while <b>building</b> the image.</td></tr>
