@@ -554,6 +554,56 @@ docker run -d --name games -p 5003:80 games      # choose a free port</pre>
 </table>
 <p>Then open <code>http://localhost:5001</code>. Check with <code>docker ps</code>.</p>
 <pre>Dockerfile ──build──▶ image toy-pizza:1.0 ──run──▶ container pizza</pre>
+<h3>.dockerignore</h3>
+<p>A text file named <code>.dockerignore</code> that lists what Docker must <b>not send</b> to the build. In the kitchen: the list of things that must <b>never enter the kitchen</b>.</p>
+<p><b>Purpose</b></p>
+<ul>
+<li><b>Safety:</b> secrets such as <code>.env</code> do not end up inside the image.</li>
+<li><b>Speed:</b> heavy folders such as <code>node_modules</code> or <code>.git</code> are not sent.</li>
+<li><b>Smaller images:</b> <code>COPY . .</code> takes only what the app needs.</li>
+<li><b>Better cache:</b> a change in an ignored file does not rebuild the <code>COPY</code> layer.</li>
+</ul>
+<p><b>How it works</b></p>
+<pre>your folder ──▶ .dockerignore filters ──▶ build context ──▶ COPY ──▶ image</pre>
+<p>Put it in the <b>root of the build context</b> (the folder you give to <code>docker build</code> or to <code>build:</code> in Compose). An ignored file is invisible to the build, so <code>COPY</code> cannot find it.</p>
+<pre># a comment
+.env
+.git
+node_modules
+**/__pycache__
+**/*.log
+*.md
+!README.md</pre>
+<table>
+<tr><th>Pattern</th><th>Meaning</th></tr>
+<tr><td><code>.env</code></td><td>This file, in the root of the context</td></tr>
+<tr><td><code>node_modules</code></td><td>This folder, in the root of the context</td></tr>
+<tr><td><code>*.md</code></td><td>Markdown files in the root only</td></tr>
+<tr><td><code>**/*.log</code></td><td><code>.log</code> files in <b>any</b> folder</td></tr>
+<tr><td><code>!README.md</code></td><td>Exception: include it anyway. It must come <b>after</b> the rule it cancels</td></tr>
+</table>
+<div class="tip"><b>Do not confuse:</b> <code>.gitignore</code> controls what goes to <b>Git</b>. <code>.dockerignore</code> controls what goes to the <b>Docker build</b>. Docker does not read <code>.gitignore</code>, so <code>.env</code> may need to be in both.</div>
+<h3>Stages and multi-stage builds</h3>
+<p>A <b>stage</b> is one section of a Dockerfile: it starts at a <code>FROM</code> and ends just before the next one. Each stage starts clean, from its own base image, and can have a name with <code>AS</code>. A <b>multi-stage build</b> has two or more stages.</p>
+<pre># Stage 1 "build": has Node.js and the tools
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Stage 2: only this one becomes the image
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html</pre>
+<table>
+<tr><th>✅ Benefits</th><th>⚠️ Disadvantages</th></tr>
+<tr><td><b>Smaller image:</b> build tools are left behind</td><td><b>Longer Dockerfile</b>, harder to read at first</td></tr>
+<tr><td><b>Safer:</b> fewer tools an attacker could use</td><td><b>Harder to debug:</b> the final image may not have the tools you want</td></tr>
+<tr><td><b>Faster push and pull</b> (for example with ECR)</td><td><b>Easy to forget a file:</b> you must copy everything the app needs with <code>COPY --from=</code></td></tr>
+<tr><td><b>One file</b> to build and run the app, no build tools needed on your computer</td><td><b>Little gain</b> for simple cases, such as copying one <code>index.html</code></td></tr>
+</table>
+<div class="tip">Multi-stage is <b>not</b> several services. Stages happen while <b>building one image</b>. Several services are several entries in <code>compose.yaml</code>.</div>
 </section>
 
 <section class="card" id="exercise">
@@ -632,6 +682,12 @@ docker start db api books games lavie pizza tacos travel</pre>
 • The websites do not need <code>dnsnet</code>: the <b>browser</b>, not <code>api</code>, follows the redirect.<br>
 • <code>COPY</code> needs the exact file name: <code>api.py</code> is not <code>app.py</code>.<br>
 • <code>change-me</code> is a practice password. Never publish a real one.</div>
+</section>
+
+<section class="card" style="text-align:center">
+<h2>📝 Ready to test yourself?</h2>
+<p>100 questions. Answer in your head first, then show the options.</p>
+<a class="more" href="final_exam.html">Take the final exam →</a>
 </section>
 
 </main>

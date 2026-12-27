@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docker final exam</title>
+<style>
+:root{--bg:#eef6fd;--card:#fff;--tx:#10243a;--mu:#5b7188;--line:#d3e4f3;--blue:#1d63ed;--navy:#00245d;--soft:#e5f0ff;--ok:#dcf5e3;--okl:#238a46;--no:#fde4e4;--nol:#c53d3d}
+:root.dark{--bg:#0a1220;--card:#121d30;--tx:#e3ecf8;--mu:#93a8c2;--line:#26395a;--blue:#4c8dff;--navy:#a9c8ff;--soft:#1a2b47;--ok:#123822;--okl:#4cc476;--no:#431d22;--nol:#f07a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#00245d,#1d63ed);color:#fff;padding:30px 20px 50px}
+:root.dark header{background:linear-gradient(135deg,#050d1f,#12306e)}
+.wrap,main{max-width:860px;margin:0 auto}
+header a{color:#cfe2ff;font-size:14px}
+header h1{margin:10px 0 4px;font-size:32px}
+header p{margin:0;opacity:.9}
+main{margin-top:-28px;padding:0 14px 60px}
+.bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+.bar b{flex:1}
+button,select{font:inherit;cursor:pointer;border-radius:8px}
+.btn,select{background:var(--card);color:var(--tx);border:2px solid var(--blue);padding:4px 12px;font-size:14px}
+#theme{float:right;color:#fff;background:#ffffff22;border:1px solid #ffffff55;padding:4px 12px;font-size:14px}
+h2{margin:26px 0 10px;font-size:19px;color:var(--navy)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.q p{margin:0 0 10px;font-weight:600}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.opts[hidden],.why[hidden],section[hidden]{display:none}
+.opt{text-align:left;background:var(--card);color:var(--tx);border:2px solid var(--line);padding:8px 12px;overflow-wrap:anywhere}
+.opt:hover:enabled{border-color:var(--blue)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok);border-color:var(--okl)}
+.opt.wrong{background:var(--no);border-color:var(--nol)}
+.why{margin-top:10px;background:var(--soft);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:8px 12px;font-size:14px}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<header><div class="wrap">
+<button id="theme">🌓 Theme</button>
+<a href="index.html">← Back to Docker</a>
+<h1>📝 Docker final exam</h1>
+<p>Read the question and answer it in your head. Then show the options and click one.</p>
+</div></header>
+<main>
+<div class="bar">
+  <b id="score" aria-live="polite"></b>
+  <select id="topic" aria-label="Topic"></select>
+  <button class="btn" id="reset">↺ Start again</button>
+</div>
+<div id="exam"></div>
+</main>
+<script>
+(() => {
+// Each line: question | correct answer | wrong | wrong | wrong | explanation
+const data = {
+'Basics': `
+What problem does Docker mainly solve?|It packages an app with what it needs, so it runs the same on any machine|It makes the computer's processor faster|It replaces the need to write code|It is a cloud provider for hosting websites|The image carries the code, runtime and libraries together.
+What is a container?|A running (or stopped) instance of an image, isolated from other processes|A file with instructions to build an image|A full virtual computer with its own hardware|A server where images are stored|Image = frozen meal kit; container = the served dish.
+What is the main difference between a container and a virtual machine?|A container shares the host kernel; a VM runs its own operating system|A container is always slower than a VM|A VM cannot run applications|A container has its own virtual hardware and full OS|Sharing the kernel makes containers small and fast to start.
+What is the Docker daemon (dockerd)?|The background service that builds, runs and manages Docker objects|The terminal where you type commands|The website where images are published|A type of container|The daemon is the chef who does the work.
+What does the Docker CLI do?|Sends your commands to the daemon|Stores your images in the cloud|Runs the application code itself|Creates virtual hardware|The CLI is the waiter who takes your order to the chef.
+What is the Docker host?|The machine where the daemon runs and containers live|The company that owns your images|The first container you create|The file that describes your services|It is the kitchen where everything happens.
+What is a runtime?|The software a program needs to execute, such as Node.js or Python|The number of seconds a container has been running|A backup of a container|The folder where the Dockerfile is|A Python image already brings the Python runtime.
+Is Docker only for applications you wrote yourself?|No, you can also run ready-made software such as databases or web servers|Yes, only your own source code can run|Yes, only web applications work|No, but it only runs Microsoft software|For example, postgres and nginx official images.
+What is Docker Desktop?|An application that installs Docker on Mac or Windows with a graphical interface|A container that runs a desktop operating system|The paid version of Docker Hub|A tool that only edits Dockerfiles|On a Mac, it runs Linux containers inside a small Linux VM.
+Which object is read-only?|An image|A running container|A named volume|The container's writable layer|To change an image you build a new one.`,
+'Images': `
+What is an image?|A read-only template used to create containers|A screenshot of a running container|A running process|A network between containers|One image can create many containers.
+What command lists the images on your computer?|docker images|docker ps|docker list|docker show|docker image ls does the same.
+What command downloads an image without running it?|docker pull nginx:alpine|docker get nginx:alpine|docker push nginx:alpine|docker fetch nginx:alpine|pull downloads; push uploads.
+In nginx:alpine, what is alpine?|The tag, here a variant based on the small Alpine Linux|The name of the container|The port Nginx listens on|The author of the image|The format is name:tag.
+If you do not write a tag, which one does Docker use?|latest|stable|1.0|newest|latest is only a default name; it does not guarantee the newest version.
+What command removes an image?|docker rmi pizza:1.0|docker rm pizza:1.0|docker stop pizza:1.0|docker delete pizza:1.0|rm removes containers; rmi removes images.
+Can two tags point to the same image?|Yes, tags are only names that point to an image ID|No, every tag is a full separate copy|Only if the containers are stopped|Only on Docker Hub|docker tag adds another name to the same image.
+What are image layers?|Stacked read-only changes created by the build instructions|Different networks used by the image|Copies of the running container|The list of users allowed to run it|Docker caches and reuses layers.
+What does docker tag api:1.0 myuser/api:1.0 do?|Adds a new name to the existing image|Uploads the image to Docker Hub|Renames the running container|Builds the image again|The new name prepares it for docker push.
+Why prefer a small base image such as slim or alpine?|Faster downloads, less disk space and fewer packages that could have security problems|It gives the container more RAM|It is required to publish ports|It makes the code encrypted|Small images have a smaller attack surface.`,
+'Dockerfile': `
+What is a Dockerfile?|A text file with the instructions to build an image|A file that stores container data|A list of running containers|The configuration of Docker Desktop|It is the written recipe.
+What does FROM do?|Chooses the base image to start from|Copies files from your computer|Sets the port of the container|Names the running container|Most Dockerfiles start with FROM.
+What does WORKDIR /app do?|Sets the working folder inside the container for the next instructions|Creates a folder on your computer|Publishes a volume called app|Deletes the app folder|It is like cd, and it creates the folder if needed.
+In COPY index.html ./ what does ./ mean?|The current working directory inside the image|The folder of your computer where Docker is installed|The root of the host disk|The Docker Hub repository|The source comes from the build context; the destination is in the image.
+What is the difference between RUN and CMD?|RUN executes while building the image; CMD is the default command when the container starts|RUN executes when the container starts; CMD while building|They are exactly the same|CMD installs packages and RUN starts the app|RUN pip install at build time; CMD python app.py at start.
+Which is the correct exec form to run npm run start?|CMD ["npm", "run", "start"]|CMD ['npm', 'run', 'start']|CMD ["npm run start"]|CMD (npm, run, start)|The exec form is JSON, so it needs double quotes and one item per argument.
+What does EXPOSE 80 do?|Documents that the app listens on port 80; it does not publish the port|Opens port 80 on your computer|Blocks all other ports|Changes the port where the app listens|Publishing is done with -p or ports:.
+What is the build context?|The folder whose files are sent to the builder and can be copied|The list of environment variables|The network used by the containers|The image after it is built|In docker build -t api:1.0 . the dot is the context.
+Why install dependencies before copying your code in a Dockerfile?|So Docker can reuse the cached dependency layer when only the code changes|Because COPY is not allowed before RUN|So the image has no layers|So the app can run without dependencies|A changed layer rebuilds everything after it.
+What is a multi-stage build for?|Building in one image and copying only the result into a smaller final image|Running several containers from one command|Publishing the image to two registries|Creating several networks|Build tools stay out of the final image.`,
+'Containers and commands': `
+What does docker run do?|Creates a new container from an image and starts it|Builds an image from a Dockerfile|Restarts an existing stopped container only|Downloads an image and nothing else|Every docker run creates a new container.
+What does the -d flag do in docker run?|Runs the container in the background|Deletes the container when it stops|Downloads the image again|Enables debug mode|d means detached.
+How do you see all containers, including stopped ones?|docker ps -a|docker ps|docker images -a|docker list --stopped|Without -a you only see running containers.
+How do you start a stopped container again?|docker start name|docker run name|docker build name|docker resume name|docker run would create a new one from an image.
+What command shows what a container printed?|docker logs name|docker print name|docker history name|docker output name|Read the logs first when something fails.
+How do you open a shell inside a running container?|docker exec -it name sh|docker run -it name sh|docker open name|docker ssh name|exec runs a command inside an existing container.
+What happens with docker stop?|The main process is asked to end; the container still exists|The container and its image are deleted|Only the network is removed|The computer is shut down|You can start it again later.
+How do you delete a stopped container?|docker rm name|docker rmi name|docker stop name|docker kill name|rm = container, rmi = image.
+What does --name api do?|Gives the container the name api|Gives the image the name api|Creates a user called api|Creates a network called api|The image name is set with -t when building.
+When does a container stop by itself?|When its main process ends|After one hour|When you close the image|When another container starts|A container lives as long as its main process.`,
+'Ports and environment': `
+In -p 5001:80, what do the numbers mean?|Port 5001 on your computer goes to port 80 in the container|Port 5001 in the container goes to port 80 on your computer|The container can use ports from 80 to 5001|Two ports opened inside the container|The order is host:container.
+What happens if two containers try to publish the same host port?|The second one fails to start because the port is already in use|Docker changes the port automatically|Both share the requests equally|The first container is deleted|A host port can have only one owner.
+Can six Nginx containers all listen on port 80?|Yes, inside each container, if each uses a different host port when published|No, only one container can use port 80|Only if they share a volume|Only on Linux|Each container has its own network space.
+What does -e DB_PASSWORD=change-me do?|Sets an environment variable inside the container|Encrypts the container|Creates a database|Publishes the password on Docker Hub|The app reads it at runtime.
+Why read settings from environment variables?|The same image can work in different environments without a rebuild|It makes the image larger|It is the only way to open a port|It removes the need for a network|Only the values change, not the image.
+Does a container with no published port accept connections from other containers on its network?|Yes, they can use its internal port|No, nothing can reach it|Only if it has a volume|Only through the internet|The database in toy-dns works this way.
+Why should a password not be written inside a Dockerfile?|It stays in the image, and anyone with the image can read it|Docker refuses to build the image|It makes the container slower|Passwords are only allowed in CMD|Pass secrets at runtime or use a secrets manager.
+A web app listens on 127.0.0.1 inside its container and the port is published. What happens?|Requests from outside usually fail; the app should listen on 0.0.0.0|It works better because it is local|Docker rewrites the app automatically|The image cannot be built|127.0.0.1 is only the container itself.
+How do you load variables from a file with docker run?|--env-file .env|--file-env .env|-v .env|--load .env|Keep the .env file out of Git.
+Inside a container, what does localhost refer to?|The container itself|The Docker host|The database container|Docker Hub|To reach another container, use its name.`,
+'Volumes': `
+What happens to files written only inside a container when the container is removed?|They are lost|They move to the image|They are uploaded to Docker Hub|They are saved in the Dockerfile|The writable layer is deleted with the container.
+What is a volume for?|Keeping data outside the container's lifecycle|Making the image smaller|Publishing ports|Connecting two networks|The volume is the pantry.
+Who manages a named volume?|Docker|Only your code editor|Docker Hub|The Dockerfile author|You choose the name; Docker chooses the location.
+What is a bind mount?|A folder or file from your computer mounted into the container|A volume created automatically with a random name|A copy of the image|A port mapping|Very useful during development.
+Which command creates a volume?|docker volume create dbdata|docker create volume dbdata|docker volume new dbdata|docker mount dbdata|docker volume ls lists them.
+In -v dbdata:/var/lib/postgresql/data, what is dbdata?|The volume name|A folder inside the image|The container name|The database user|The right side is the path in the container.
+What does :ro at the end of a mount mean?|The container can only read it|The mount is removed on stop|Only root can use it|The data is rotated daily|ro = read only.
+Can two containers use the same volume?|Yes, they can share data through it|No, a volume belongs to one image|Only if they use the same port|Only if one is stopped|Be careful when both write the same files.
+Does docker rm delete a named volume?|No, the named volume stays|Yes, always|Yes, if the container was running|Only on Mac|Remove it with docker volume rm.
+When does PostgreSQL run the scripts in /docker-entrypoint-initdb.d/?|On the first start, when the data directory is empty|Every time the container starts|While the image is being built|Only when you run docker exec|With an existing volume, new seed rows are not applied.`,
+'Networks': `
+On a user-defined bridge network, how do containers find each other?|By container or service name, using Docker's DNS|Only by typing IP addresses|Through Docker Hub|Through published host ports only|Names are stable; IP addresses can change.
+Which command creates a network?|docker network create dnsnet|docker create network dnsnet|docker net new dnsnet|docker run network dnsnet|docker network ls lists them.
+How do you attach a new container to a network?|docker run --network dnsnet ...|docker run -p dnsnet ...|docker run -v dnsnet ...|docker build --network-name dnsnet|The flag goes before the image name.
+Which network driver is the default for containers on one host?|bridge|host|none|overlay|overlay is used across several hosts.
+Does the default bridge network give name resolution between containers?|No, you need a user-defined network for that|Yes, always|Only for Nginx|Only with volumes|That is why you create your own network.
+What does --network none do?|The container gets no external network access|The container uses all networks|The container uses the host network|The command fails|Only the loopback interface remains.
+What does the host network driver do on Linux?|The container uses the host's network directly, without port mapping|It hides the container from the host|It creates one network per container|It encrypts all traffic|You lose network isolation.
+How can you see which containers are in a network?|docker network inspect dnsnet|docker network ps dnsnet|docker images dnsnet|docker logs dnsnet|inspect also shows the subnet.
+Why should a database usually not publish a port?|Only the containers that need it should reach it, which reduces exposure|Databases cannot use ports|Publishing deletes the data|It would stop the volume from working|The api reaches it over the private network.
+Can a container belong to more than one network?|Yes|No, only one|Only databases can|Only with Docker Hub|A common design: frontend and backend networks.`,
+'Docker Compose': `
+What is Docker Compose used for?|Defining and running several containers from one YAML file|Writing Dockerfiles automatically|Storing images in the cloud|Monitoring the host's processor|It is the order sheet for the whole meal.
+Which command starts all services in the background?|docker compose up -d|docker compose start-all|docker compose run -d|docker compose build -d|up creates and starts what is needed.
+What does docker compose down remove by default?|Containers and networks, but not named volumes|Containers, images and volumes|Only the images|Only the volumes|Add -v to delete volumes too.
+What does docker compose config --quiet do?|Checks the file and prints only errors|Starts the services silently|Deletes the configuration|Builds the images without logs|It does not start anything.
+What does build: ./api mean?|Build the image using the Dockerfile in the api folder|Download an image called api|Run the file api on your computer|Create a volume in api|build needs a folder (the context).
+What is the difference between build and image in a service?|build creates an image from a Dockerfile; image uses one with that name|They are always the same|image creates a Dockerfile|build only downloads from a registry|With both, the built image gets the image name.
+What does depends_on do in its short form?|Starts the other service first, without waiting for it to be ready|Waits until the other service is fully ready|Copies files between services|Merges both services into one container|For readiness, use a healthcheck with condition: service_healthy.
+In a compose file, which name does one service use to reach another?|The service name|The image tag|The host's IP address only|The folder name of the Dockerfile|If the app looks for db, call the service db.
+What happens if you declare no networks in a compose file?|Compose creates a default network and connects all services to it|The services cannot talk to each other|The file is invalid|Every service uses the host network|That is why networks are optional.
+Why is indentation important in compose.yaml?|YAML uses it to decide which block each line belongs to|It changes the port numbers|It is only for decoration|Tabs make containers faster|Use spaces, not tabs.`,
+'Registry and AWS': `
+What is a registry?|A service that stores and distributes images|A folder for container logs|A list of running processes|A type of network|Docker Hub and Amazon ECR are registries.
+What is a repository in a registry?|A collection of versions (tags) of one image|A running container|The daemon's configuration|A volume for databases|Registry = warehouse; repository = shelf.
+Which command uploads an image to a registry?|docker push|docker pull|docker commit|docker upload|You need to log in and tag the image correctly first.
+What is Amazon ECR?|AWS's managed container image registry|AWS's service to run virtual machines|AWS's managed DNS service|AWS's relational database service|ECR stores the images that ECS or EKS run.
+What is Amazon ECS?|AWS's service to run and manage containers|AWS's object storage|AWS's image registry|AWS's firewall|ECS decides where and how many containers run.
+What does AWS Fargate provide?|Running containers without managing servers|A private Git repository|A Dockerfile editor|A relational database|You define CPU and memory for each task.
+In ECS, what is a task definition?|The description of the containers: image, CPU, memory, ports and variables|A list of users in the account|A backup of a volume|A rule for a security group|It plays a role similar to a compose file.
+In ECS, what does a service do?|Keeps the desired number of tasks running|Builds images from Dockerfiles|Stores images|Creates IAM users|If a task fails, the service starts a new one.
+Which AWS service would you use to publish a real domain name?|Amazon Route 53|Amazon ECR|AWS Fargate|Amazon EBS|Route 53 is AWS's DNS service.
+How should an ECS task get permission to call AWS services?|With an IAM task role|With access keys written in the Dockerfile|With the root user password|By publishing port 443|A role gives temporary credentials.`,
+'Troubleshooting and toy-dns': `
+A build fails: COPY api.py ./ - file not found. What do you check first?|That the file name in the build context matches exactly|That port 80 is published|That the volume exists|That Docker Hub is online|The file was app.py, not api.py.
+docker run says the container name is already in use. What can you do?|Remove the old container or choose another name|Rebuild the image|Delete the network|Publish a different port|Stopped containers still keep their names.
+A container exits immediately after starting. What is the best first step?|Read docker logs|Delete Docker Desktop|Publish more ports|Create a new volume|The logs usually show the error.
+The image pizza:1.0 is not found but docker images shows pizza:latest. Why?|The tag is different; 1.0 was never created|The image is corrupted|The container is running|Ports are missing|Name and tag must both match.
+The api says it cannot talk to the database. Which is a likely cause?|The containers are not on the same network or the host name is wrong|The website uses HTML|The image has a LABEL|The api publishes port 8000|Check the network, the name and the password.
+In toy-dns, who follows the redirect to the pizza website?|The browser|The database|The api container fetches the page itself|The Docker daemon|The api only answers 302 with the address.
+In toy-dns, why don't the websites need the dnsnet network?|Only the browser visits them, through published ports|They have no network at all|Nginx cannot use networks|The database serves them|The api never connects to them.
+You add a row to the domains table. Do you need to rebuild the api image?|No, the data is read from the database on each request|Yes, always|Only the database image|Only on Mac|Data and code are separate.
+You changed app.py but the container still behaves the old way. Why?|The image must be rebuilt and the container created again|The browser must run Docker|The volume is full|The network must be renamed|With Compose: docker compose up -d --build.
+Which command shows the status of the services in a compose project?|docker compose ps|docker compose list-ports|docker compose images-running|docker compose who|Add -a to include stopped ones.`
+};
+
+const $ = id => document.getElementById(id);
+const exam = $('exam'), pick = $('topic');
+let right = 0, done = 0, total = 0;
+
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  return e;
+};
+const score = () => $('score').textContent = `Answered ${done} / ${total} · Correct ${right}`;
+
+function card(line) {
+  const [question, answer, w1, w2, w3, why] = line.split('|');
+  const box = el('div', 'q');
+  const toggle = el('button', 'btn', '▼ Show options');
+  const opts = el('div', 'opts');
+  const note = el('div', 'why', '💡 ' + why);
+  opts.hidden = note.hidden = true;
+
+  const list = [answer, w1, w2, w3];
+  for (let i = list.length - 1; i > 0; i--) {          // shuffle
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  const buttons = list.map(text => el('button', 'opt', text));
+  buttons.forEach((b, k) => b.onclick = () => {
+    done++;
+    if (list[k] === answer) right++; else b.classList.add('wrong');
+    buttons[list.indexOf(answer)].classList.add('right');
+    buttons.forEach(x => x.disabled = true);
+    note.hidden = false;
+    score();
+  });
+  toggle.onclick = () => {
+    opts.hidden = !opts.hidden;
+    toggle.textContent = opts.hidden ? '▼ Show options' : '▲ Hide options';
+  };
+
+  opts.append(...buttons, note);
+  box.append(el('p', '', `${++total}. ${question}`), toggle, opts);
+  return box;
+}
+
+function build() {
+  right = done = total = 0;
+  exam.textContent = '';
+  for (const [name, block] of Object.entries(data)) {
+    const section = el('section');
+    section.dataset.topic = name;
+    section.append(el('h2', '', name), ...block.trim().split('\n').map(card));
+    exam.append(section);
+  }
+  filter();
+  score();
+}
+const filter = () => {
+  for (const s of exam.children) s.hidden = pick.value !== '' && s.dataset.topic !== pick.value;
+};
+
+pick.append(new Option('All topics', ''), ...Object.keys(data).map(n => new Option(n, n)));
+pick.onchange = filter;
+$('reset').onclick = () => { build(); scrollTo(0, 0); };
+$('theme').onclick = () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('aws-theme', dark ? 'dark' : 'light'); } catch (e) {}
+};
+build();
+})();
+</script>
+</body>
+</html>
