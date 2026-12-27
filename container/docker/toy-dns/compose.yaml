@@ -1,0 +1,58 @@
+services:
+  books:
+    build: ./books
+    container_name: books
+    ports:
+      - "5001:80"
+  games:
+    build: ./games
+    container_name: games
+    ports:
+      - "5002:80"
+  lavie:
+    build: ./lavie
+    container_name: lavie
+    ports:
+      - "5003:80"
+  pizza:
+    build: ./pizza
+    container_name: pizza
+    ports:
+      - "5004:80"
+  tacos:
+    build: ./tacos
+    container_name: tacos
+    ports:
+      - "5005:80"
+  travel:
+    build: ./travel
+    container_name: travel
+    ports:
+      - "5006:80"
+  db:
+    build: ./database
+    container_name: database
+    environment:
+      POSTGRES_PASSWORD: change-me
+    volumes:
+      - db_data:/var/lib/postgresql/data  
+    networks:
+      - dnsnet
+  api:
+    build: ./api #where docker file is located
+    container_name: app
+    environment:
+      DB_PASSWORD: change-me
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - dnsnet  
+
+networks:
+  dnsnet:
+
+volumes:
+  db_data:  
+
