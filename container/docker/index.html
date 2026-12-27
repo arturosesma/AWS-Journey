@@ -78,6 +78,8 @@ a{color:var(--blue)}
 #kcont.gone{opacity:.6;border:2px dashed #d64545;background:transparent}
 #kdots{letter-spacing:6px;color:var(--blue)}
 #ktext{min-height:52px}
+#bdots{letter-spacing:6px;color:var(--blue)}
+#btext{min-height:110px}
 </style>
 <script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
@@ -336,8 +338,31 @@ docker compose up -d --scale worker=3</pre>
 <p><a class="more" href="docker-compose.html">See more details: Docker Compose →</a></p>
 </section>
 
+<section class="card" id="bflow">
+<h2>6. Build, check and run</h2>
+<p id="btitle" aria-live="polite"></p>
+<pre id="bcmd"></pre>
+<div class="row">
+  <div class="box" data-b="1">📄<b>Dockerfile</b><small>./pizza</small></div>
+  <div class="link" data-b="1"><span>build</span><i></i></div>
+  <div class="fhost"><small>🖥️ Docker host</small>
+    <div class="box" data-b="1 2 3">📦<b>Image</b><small>toy-pizza:1.0</small></div>
+    <div class="link" data-b="3"><span>run</span><i></i></div>
+    <div class="box" data-b="3 4">🐳<b>Container</b><small>pizza · 80</small></div>
+  </div>
+  <div class="link back" data-b="4"><span>request</span><i></i></div>
+  <div class="box" data-b="4">💻<b>Your computer</b><small>localhost:5001</small></div>
+</div>
+<div id="btext"></div>
+<div class="ctrl">
+  <button id="bprev">← Back</button>
+  <span id="bdots"></span>
+  <button id="bnext">Next →</button>
+</div>
+</section>
+
 <section class="card">
-<h2>6. Notes</h2>
+<h2>7. Notes</h2>
 <h3>Container vs. virtual machine</h3>
 <table>
 <tr><th></th><th>Container</th><th>Virtual machine</th></tr>
@@ -358,7 +383,7 @@ docker images                           # list local images</pre>
 </section>
 
 <section class="card">
-<h2>7. My notes</h2>
+<h2>8. My notes</h2>
 <p><i>Write here what you learn, in your own words.</i></p>
 <h3>What is a runtime?</h3>
 <p>A <b>runtime</b> is the software a program needs <i>while it is running</i>. The word has two common meanings here:</p>
@@ -466,6 +491,56 @@ docker logs --since 10m web # last 10 minutes</pre>
 <li>🎯 <b>Trap:</b> <code>COPY</code> looks in the context, not next to the Dockerfile.</li>
 </ul>
 <div class="tip"><b>Kitchen idea:</b> <code>-f</code> is which recipe to read, and the context is which shelf the chef can take ingredients from.</div>
+<h3>Images, removing, and port conflicts</h3>
+<pre>docker images                  # see my images
+docker rm containername        # remove a CONTAINER (stopped)
+docker rmi imagename:tag       # remove an IMAGE
+docker ps -a                   # see all containers</pre>
+<div class="tip">🎯 <code>rm</code> is for containers; <code>rmi</code> is for images. Docker does not remove an image while a container uses it, unless you force it.</div>
+<p><b>Two running containers cannot publish the same port of my computer.</b> Inside, they can all listen on port 80.</p>
+<pre>Error: port is already allocated
+
+docker rm games                                  # remove the failed container
+docker run -d --name games -p 5003:80 games      # choose a free port</pre>
+<h3>⭐ Very important: name, version, LABEL and EXPOSE</h3>
+<p><b>The name and version of an image are defined in the build command, not in the Dockerfile.</b></p>
+<pre>docker build -t toy-pizza:1.0 .
+#               name      :version</pre>
+<p><b><code>LABEL</code> and <code>EXPOSE</code> only give information.</b></p>
+<table>
+<tr><th>Instruction</th><th>What it does</th><th>What it does NOT do</th></tr>
+<tr><td><code>LABEL version="1.0"</code></td><td>Adds information to the image; you can search by it</td><td>Does not name or tag the image</td></tr>
+<tr><td><code>EXPOSE 80</code></td><td>Says which port the app listens on</td><td>Does not open the port; you need <code>-p</code></td></tr>
+<tr><td><code>FROM nginx:alpine AS pizza</code></td><td><code>AS</code> names a build stage</td><td>Does not name the image</td></tr>
+</table>
+<p>They are still useful: <code>EXPOSE</code> helps other people and tools, and <code>docker run -P</code> publishes the exposed ports on random ports of the computer.</p>
+<h3>Build and run, word by word</h3>
+<p><b>1. Build: create the image</b> (run it inside the <code>pizza</code> folder)</p>
+<pre>docker build -t toy-pizza:1.0 .</pre>
+<table>
+<tr><th>Part</th><th>What it does</th></tr>
+<tr><td><code>docker</code></td><td>Calls the Docker CLI</td></tr>
+<tr><td><code>build</code></td><td>Creates an image from a Dockerfile</td></tr>
+<tr><td><code>-t</code></td><td>Tag option: the next word names the image</td></tr>
+<tr><td><code>toy-pizza</code></td><td>Name of the image</td></tr>
+<tr><td><code>:1.0</code></td><td>Version (tag). Without it, Docker writes <code>latest</code></td></tr>
+<tr><td><code>.</code></td><td>Build context: this folder. Docker finds the <code>Dockerfile</code> and the files to <code>COPY</code> here</td></tr>
+</table>
+<p><b>2. Run: create and start a container</b></p>
+<pre>docker run -d --name pizza -p 5001:80 toy-pizza:1.0</pre>
+<table>
+<tr><th>Part</th><th>What it does</th></tr>
+<tr><td><code>docker</code></td><td>Calls the Docker CLI</td></tr>
+<tr><td><code>run</code></td><td>Creates a new container and starts it</td></tr>
+<tr><td><code>-d</code></td><td>Detached: runs in the background</td></tr>
+<tr><td><code>--name pizza</code></td><td>Name of the <b>container</b></td></tr>
+<tr><td><code>-p</code></td><td>Publish a port: the next word is <code>computer:container</code></td></tr>
+<tr><td><code>5001</code></td><td>Port on my computer (must be free)</td></tr>
+<tr><td><code>:80</code></td><td>Port inside the container, where Nginx listens</td></tr>
+<tr><td><code>toy-pizza:1.0</code></td><td>The <b>image</b> to use. It goes after the options</td></tr>
+</table>
+<p>Then open <code>http://localhost:5001</code>. Check with <code>docker ps</code>.</p>
+<pre>Dockerfile ──build──▶ image toy-pizza:1.0 ──run──▶ container pizza</pre>
 </section>
 
 </main>
@@ -689,6 +764,35 @@ function draw() {
 }
 $('kprev').onclick = () => { i--; draw(); };
 $('knext').onclick = () => { i = (i + 1) % steps.length; draw(); };
+draw();
+})();
+</script>
+<script>
+(() => {
+const steps = [
+  ['Build the image', 'docker build -t toy-pizza:1.0 ./pizza', '<p><code>-t toy-pizza:1.0</code> defines the <b>name</b> and <b>version</b> of the image. <code>./pizza</code> is the folder with the Dockerfile and the files to copy.</p>'],
+  ['See your images', 'docker images', '<p>Lists the images on your computer: name (<code>REPOSITORY</code>), version (<code>TAG</code>), ID and size. Nothing is running yet.</p>'],
+  ['Run the image', 'docker run -d -p 5001:80 --name pizza toy-pizza:1.0', '<p><code>-d</code> runs in the background. <code>-p 5001:80</code> is computer port : container port. <code>--name pizza</code> names the <b>container</b>. The last word, <code>toy-pizza:1.0</code>, is the <b>image</b> to run.</p>'],
+  ['Check and open', 'docker ps\ncurl http://localhost:5001', '<p><code>docker ps</code> shows the running containers. Open <code>http://localhost:5001</code> in your browser to see the page.</p>']
+];
+const $ = id => document.getElementById(id);
+let i = 0;
+function draw() {
+  const [title, cmd, text] = steps[i];
+  $('btitle').innerHTML = `<b>Step ${i + 1}: ${title}</b>`;
+  $('bcmd').textContent = cmd;
+  $('btext').innerHTML = text;
+  for (const el of document.querySelectorAll('#bflow [data-b]')) {
+    const list = el.dataset.b.split(' ').map(Number);
+    el.classList.toggle('on', list.includes(i + 1));
+    el.classList.toggle('seen', el.classList.contains('box') && Math.min(...list) <= i + 1);
+  }
+  $('bdots').textContent = steps.map((_, k) => k === i ? '●' : '○').join('');
+  $('bprev').disabled = i === 0;
+  $('bnext').textContent = i === steps.length - 1 ? '↺ Start again' : 'Next →';
+}
+$('bprev').onclick = () => { i--; draw(); };
+$('bnext').onclick = () => { i = (i + 1) % steps.length; draw(); };
 draw();
 })();
 </script>
