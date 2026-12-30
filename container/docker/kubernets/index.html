@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kubernetes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpolygon%20points%3D%2232.0%2C1.0%2056.2%2C12.7%2062.2%2C38.9%2045.5%2C59.9%2018.5%2C59.9%201.8%2C38.9%207.8%2C12.7%22%20fill%3D%22%23326ce5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M32%2032L32.0%2C10.0M32%2032L49.2%2C18.3M32%2032L53.4%2C36.9M32%2032L41.5%2C51.8M32%2032L22.5%2C51.8M32%2032L10.6%2C36.9M32%2032L14.8%2C18.3%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214.5%22/%3E%3C/g%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%225%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <style>
 :root{--bg:#eef6fd;--card:#fff;--tx:#10243a;--mu:#5b7188;--line:#d3e4f3;--blue:#1d63ed;--navy:#00245d;--soft:#e5f0ff}
 *{box-sizing:border-box}
@@ -125,9 +126,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.fl{animation:none}}
 .other{margin:16px 0 8px;font-size:14px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
 .comp.small{font-size:14px;padding:7px 6px;border-width:1px;border-style:dashed}
-#cinfo{cursor:pointer;border:2px solid transparent;transition:border-color .2s}
-#cinfo:hover{border-color:var(--blue)}
-.peek{display:inline-block;margin-top:8px;font:inherit;font-size:14px;font-weight:600;color:#fff;background:var(--blue);border:0;border-radius:8px;padding:5px 14px;cursor:pointer}
 #cmore{margin-top:10px;border:2px solid var(--blue);border-radius:14px;padding:14px;animation:kpop .35s ease-out}
 #cmore[hidden]{display:none}
 .sc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
@@ -195,6 +193,41 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .meter u{display:block;height:100%;background:var(--blue);animation:kfill 1.5s ease-out}
 @keyframes kfill{from{width:0}}
 @media(max-width:600px){.agents{grid-template-columns:1fr}}
+.pio{font-weight:700;font-size:14px}
+.pbox{border:4px solid var(--blue);border-radius:22px;background:var(--soft);padding:0 12px 14px;margin:6px 0;box-shadow:0 0 0 6px #1d63ed22}
+.pp{font:inherit;color:var(--tx);background:var(--card);border:2px solid var(--navy);border-radius:12px;padding:12px 6px;cursor:pointer;width:100%;transition:.2s}
+.pp b,.pp small{display:block}
+.pp small{font-size:12px;color:var(--mu)}
+.pp:hover{transform:translateY(-3px)}
+.pp.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pp.on small{color:#fff}
+.papi{max-width:420px;margin:0 auto}
+.ptrio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pnodes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.pnodes div{border:2px solid var(--navy);border-radius:10px;background:var(--card);padding:6px;font-weight:700;font-size:13px}
+.pnodes small{display:block;font-weight:400;color:var(--mu)}
+.pinfo{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px 14px;text-align:left;min-height:56px}
+@media(max-width:600px){.ptrio,.pnodes{grid-template-columns:1fr}.cbox .cwires{display:none}}
+.anat{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.anat span{font:700 15px ui-monospace,Menlo,monospace;background:var(--soft);border-bottom:4px solid var(--blue);border-radius:8px;padding:6px 12px}
+.anat small{display:block;font:400 11px system-ui,sans-serif;color:var(--mu)}
+.kbtns{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.kbtns button{font:600 14px ui-monospace,Menlo,monospace;color:var(--tx);background:var(--card);border:2px solid var(--blue);border-radius:20px;padding:4px 18px;cursor:pointer}
+.kbtns button.on{background:var(--blue);color:#fff}
+.term{background:#0b1a33;color:#e6efff;border-radius:12px;padding:10px 14px;text-align:left;font:13px/1.7 ui-monospace,Menlo,monospace}
+.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#ff5f57}
+.dots i:nth-child(2){background:#febc2e}
+.dots i:nth-child(3){background:#28c840}
+.term .cmd{font-weight:700;overflow:hidden;white-space:nowrap;animation:ktype 1s steps(30) both}
+.term .out{color:#8fe3a2;white-space:pre-wrap;animation:kfade .4s ease-out 1.1s both}
+.kpath{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
+.kstop{border:2px solid var(--blue);border-radius:12px;background:var(--card);padding:8px 10px;font-weight:700;font-size:13px;animation:klight .6s ease-out both}
+.kstop em{display:block;font-style:normal;font-size:11px;color:var(--blue)}
+.kgo{color:var(--blue);font-weight:800;animation:kbob2 .9s ease-in-out infinite}
+@keyframes ktype{from{width:0}to{width:100%}}
+@keyframes kfade{from{opacity:0}}
+@keyframes klight{0%{opacity:.15;transform:scale(.8)}60%{background:var(--soft);transform:scale(1.12)}}
+@keyframes kbob2{50%{transform:translateX(4px)}}
 </style>
 </head>
 <body>
@@ -244,7 +277,7 @@ Kubernetes does:  starts 1 more</pre>
 <button class="comp small" data-c="manifest">📄 Manifest</button>
 <button class="comp small" data-c="kubectl">⌨️ kubectl</button>
 </div>
-<div id="cinfo" aria-live="polite">👆 Select a component, then click this box to see it alive.</div>
+<div id="cinfo" aria-live="polite">👆 Select a component to see its description and picture.</div>
 <div id="cmore" hidden></div>
 <div class="kframe">
 <div class="kwrap"><svg class="kdia" viewBox="0 0 800 420" role="img" aria-label="Users reach Ingress, then a Service, then web pods of a Deployment. The pods call a database Service, which reaches a StatefulSet pod with a Volume. ConfigMap and Secret give settings to pods.">
@@ -571,12 +604,12 @@ count();
 const comps = {
   cluster: ['Cluster', 'A group of machines that work together like one big computer. It has a control plane and worker nodes.'],
   node: ['Node', 'One machine in the cluster. Pods run on it. A single pod cannot be split between two nodes.<br><b>In my own words:</b> "A node is a machine, such as a server, in a cluster. It runs the pods."'],
-  plane: ['Control plane', 'The part that makes decisions: where pods go, and what to do when something fails.'],
+  plane: ['Control plane', 'The part that makes decisions: where pods go, and what to do when something fails.<br><b>In my own words:</b> "The control plane is the brain of the cluster. It knows the state of the cluster, decides which node will run each pod, and replaces pods when they are lost."'],
   container: ['Container', 'A running instance of an image. In Kubernetes it always runs inside a pod.'],
   replica: ['Replica', 'One copy of a pod. <code>replicas: 3</code> means three identical pods.'],
   namespace: ['Namespace', 'A way to separate resources inside one cluster, for example <code>dev</code> and <code>prod</code>.'],
   manifest: ['Manifest', 'The YAML file where you write what you want (the desired state).'],
-  kubectl: ['kubectl', 'The command-line tool that talks to the cluster.'],
+  kubectl: ['kubectl', 'The command-line tool that talks to the cluster.<br><b>In my own words:</b> "kubectl is like the Docker commands, but for Kubernetes, and the control plane is like the Docker daemon, but for a whole cluster."'],
   pod: ['Pod', 'The smallest unit: one or more containers that run together.'],
   service: ['Service', 'A stable name and address to reach a group of pods.'],
   ingress: ['Ingress', 'Routes web traffic from outside the cluster to services.'],
@@ -586,7 +619,7 @@ const comps = {
   deployment: ['Deployment', 'Runs identical copies of an app without saved state, and updates them.'],
   statefulset: ['StatefulSet', 'Like a Deployment, but each pod keeps its own name and storage. Used for databases.']
 };
-// "See it alive": a picture, the kitchen version and an example for each concept
+// A picture, the kitchen version and an example for each concept
 const B = (t, sub = '', cls = '') => `<div class="bx ${cls}">${t}${sub ? `<small>${sub}</small>` : ''}</div>`;
 const W = (title, inner) => `<div class="wb"><b>${title}</b><div class="sc">${inner}</div></div>`;
 const A = (label = '') => `<div class="ar">${label}<i></i></div>`;
@@ -638,6 +671,48 @@ const nodeScene = () => {
     <div class="cnote">👀 A <b>new pod arrives</b>. It only fits if the node has enough free CPU and memory.</div>
   </div>`;
 };
+
+const planeParts = {
+  api: ['🚪 API server', 'The <b>front door</b> of the cluster. Every request passes through it: yours, the nodes\' and the other parts\'. It checks who you are and what you are allowed to do.', 'The front desk that takes every order.', '<code>kubectl get pods</code> asks the API server.'],
+  etcd: ['📒 etcd', 'The cluster\'s <b>database</b>. It stores the whole state: what you asked for and what exists. Only the API server talks to it. Back it up!', 'The order book: if it is lost, the restaurant forgets everything.', 'It remembers <code>replicas: 3</code>.'],
+  scheduler: ['🗺️ Scheduler', 'Chooses <b>which node</b> gets each new pod, looking at free CPU, memory and rules. It only decides; the kubelet on that node starts the pod.', 'The person who says "kitchen 2 has a free stove".', 'A new pod is <code>Pending</code> until it is scheduled.'],
+  controller: ['🔁 Controller manager', 'Runs many <b>controllers</b> in a loop: they compare <b>wanted</b> with <b>real</b> and fix the difference.', 'The inspector who counts the trays again and again.', 'Wanted 3, found 2: create 1.']
+};
+const planeScene = () => {
+  const part = (k, sub) => `<button class="pp" data-cp="${k}"><b>${planeParts[k][0]}</b><small>${sub}</small></button>`;
+  return `<div class="cl">
+    <div class="pio">🧑‍💻 You + ⌨️ kubectl<div class="down">requests ↓</div></div>
+    <div class="pbox">
+      <div class="ctitle">🧠 CONTROL PLANE = the brain of the cluster</div>
+      <div class="papi">${part('api', 'front door: everything passes here')}</div>
+      <div class="cwires"><i></i><i></i><i></i></div>
+      <div class="ptrio">${part('etcd', 'remembers')}${part('scheduler', 'chooses a node')}${part('controller', 'checks and fixes')}</div>
+    </div>
+    <div class="down">orders and reports ⇅ (through the API server)</div>
+    <div class="pnodes"><div>🖥️ Node 1<small>kubelet · 🫛🫛</small></div><div>🖥️ Node 2<small>kubelet · 🫛🫛🫛</small></div><div>🖥️ Node 3<small>kubelet · 🫛</small></div></div>
+    <div class="pinfo" aria-live="polite">👆 Click a part of the control plane.</div>
+  </div>`;
+};
+
+const kstations = { kubectl: '⌨️ kubectl', api: '🚪 API server', etcd: '📒 etcd', scheduler: '🗺️ Scheduler', kubelet: '👨‍🍳 kubelet', pod: '🫛 Pod' };
+const kcmds = {
+  apply: ['kubectl apply -f pizza.yaml', 'deployment.apps/pizza created', '"This is what I want." The request is checked and saved, a node is chosen, and the kubelet starts the pod. (Controllers also help by creating the pods.)', ['kubectl', 'api', 'etcd', 'scheduler', 'kubelet', 'pod']],
+  get: ['kubectl get pods', 'NAME          READY   STATUS\npizza-7d9f    1/1     Running', '"Show me." The API server reads the saved state and answers. Nothing changes.', ['kubectl', 'api', 'etcd']],
+  logs: ['kubectl logs pizza-7d9f', '"GET / HTTP/1.1" 200', '"What did it print?" The API server asks the kubelet on that node for the container output.', ['kubectl', 'api', 'kubelet', 'pod']],
+  delete: ['kubectl delete pod pizza-7d9f', 'pod "pizza-7d9f" deleted', '"Remove it." The kubelet stops the pod. If a Deployment owns it, a new pod is created.', ['kubectl', 'api', 'etcd', 'kubelet', 'pod']]
+};
+const kroute = key => {
+  const [cmd, out, text, path] = kcmds[key];
+  const stops = path.map((k, n) => `<div class="kstop" style="animation-delay:${n * .45}s"><em>${n + 1}</em>${kstations[k]}</div>`).join('<span class="kgo">➜</span>');
+  return `<div class="term"><div class="dots"><i></i><i></i><i></i></div><div class="cmd">$ ${cmd}</div><div class="out">${out}</div></div>
+    <div class="kpath">${stops}</div><div class="pinfo">${text}</div>`;
+};
+const kubectlScene = () => `<div class="cl">
+  <div class="anat"><span>kubectl<small>the tool</small></span><span>get<small>action (verb)</small></span><span>pods<small>what (resource)</small></span><span>-n dev<small>where (namespace)</small></span></div>
+  <div class="kbtns">${Object.keys(kcmds).map(k => `<button data-cmd="${k}" class="${k === 'apply' ? 'on' : ''}">${k}</button>`).join('')}</div>
+  <div id="kroute">${kroute('apply')}</div>
+  <div class="cnote">⚖️ <b>docker</b> ➜ daemon ➜ <b>one machine</b> &nbsp;|&nbsp; <b>kubectl</b> ➜ control plane ➜ <b>a whole cluster</b></div>
+</div>`;
 
 const more = {
 pod: [W('🫛 Pod · IP 10.1.0.7', B('🐳 api', 'main app') + A('localhost') + B('🐳 helper', 'sidecar')),
@@ -778,7 +853,7 @@ node: [nodeScene(),
 'One kitchen, with limited stoves (CPU) and space (memory).',
 `kubectl get nodes
 kubectl describe node minikube`],
-plane: [W('🧠 Control plane', B('🚪 API server') + B('📒 etcd') + B('🗺️ Scheduler') + B('🔁 Controllers')) + A('orders') + B('🖥️ Nodes'),
+plane: [planeScene(),
 'The manager\'s office: decides, but does not cook.',
 `kubectl get pods -n kube-system`],
 container: [B('📦 Image', 'nginx:alpine') + A('run') + W('🫛 Pod', B('🐳 Container', 'running')),
@@ -804,7 +879,7 @@ spec:            # what you want
   containers:
     - name: pizza
       image: nginx:alpine`],
-kubectl: [B('🧑 You') + A('type') + B('⌨️ kubectl') + A('asks') + B('🚪 API server'),
+kubectl: [kubectlScene(),
 'The waiter who takes your order to the manager.',
 `kubectl apply -f pizza.yaml
 kubectl get pods
@@ -814,23 +889,26 @@ kubectl delete -f pizza.yaml`]
 };
 
 const panel = document.getElementById('cinfo'), extra = document.getElementById('cmore');
-let current = null;
+// one click on a concept shows its description and its picture together
 function render(key, title, text) {
-  current = key;
-  extra.hidden = true;
-  panel.innerHTML = `<b>${title}</b><br>${text}<br><button class="peek" aria-expanded="false">✨ See it alive</button>`;
-}
-panel.onclick = () => {
-  if (!current) return;
-  const open = extra.hidden;
-  extra.hidden = !open;
-  const button = panel.querySelector('.peek');
-  button.textContent = open ? '▲ Close' : '✨ See it alive';
-  button.setAttribute('aria-expanded', open);
-  if (!open) return;
-  const [scene, kitchen, code] = more[current];
+  panel.innerHTML = `<b>${title}</b><br>${text}`;
+  const [scene, kitchen, code] = more[key];
+  extra.hidden = false;
   extra.innerHTML = `<div class="sc">${scene}</div><div class="tip"><b>Kitchen:</b> ${kitchen}</div><pre></pre>`;
   extra.querySelector('pre').textContent = code;
+}
+extra.onclick = event => {
+  const c = event.target.closest('[data-cmd]');
+  if (c) {
+    extra.querySelectorAll('[data-cmd]').forEach(x => x.classList.toggle('on', x === c));
+    extra.querySelector('#kroute').innerHTML = kroute(c.dataset.cmd);
+    return;
+  }
+  const b = event.target.closest('[data-cp]');
+  if (!b) return;
+  const [title, text, kitchen, example] = planeParts[b.dataset.cp];
+  extra.querySelectorAll('[data-cp]').forEach(x => x.classList.toggle('on', x === b));
+  extra.querySelector('.pinfo').innerHTML = `<b>${title}</b><br>${text}<br><br>🍳 <b>Kitchen:</b> ${kitchen}<br>💡 <b>Example:</b> ${example}`;
 };
 const buttons = document.querySelectorAll('.comp');
 for (const g of document.querySelectorAll('.kdia [data-n]')) g.onclick = () => document.querySelector(`.comp[data-c="${g.dataset.n}"]`).click();
