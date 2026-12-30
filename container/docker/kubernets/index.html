@@ -228,6 +228,37 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 @keyframes kfade{from{opacity:0}}
 @keyframes klight{0%{opacity:.15;transform:scale(.8)}60%{background:var(--soft);transform:scale(1.12)}}
 @keyframes kbob2{50%{transform:translateX(4px)}}
+.mini{margin:12px 0;border:2px solid var(--blue);border-radius:12px;background:var(--card);padding:10px;text-align:center}
+.mini .sc{margin:4px 0}
+.store{border:2px solid var(--navy);border-radius:10px;overflow:hidden;text-align:left;font:12px/1.9 ui-monospace,Menlo,monospace}
+.store b{display:block;background:var(--navy);color:var(--card);padding:2px 10px;font-family:system-ui,sans-serif}
+.store div{padding:0 10px;border-top:1px solid var(--line)}
+.store .new{background:var(--soft);font-weight:700;animation:kborn 5s ease-in-out infinite}
+.snodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.snode{border:2px solid var(--line);border-radius:12px;padding:8px 4px}
+.snode b,.snode small,.snode strong{display:block}
+.snode small{color:var(--mu);font-size:11px}
+.snode.no{animation:kout 5s ease-in-out infinite}
+.snode.yes{border-color:#2ea44f;animation:kwin 5s ease-in-out infinite}
+@keyframes kout{0%,25%{opacity:1}45%,90%{opacity:.35;border-color:#d64545}100%{opacity:1}}
+@keyframes kwin{0%,45%{transform:none;box-shadow:none}60%,90%{transform:scale(1.06);box-shadow:0 0 0 5px #2ea44f44}100%{transform:none}}
+@media(max-width:600px){.snodes{grid-template-columns:1fr}}
+.ff{margin-top:18px;border:2px solid var(--line);border-radius:14px;padding:12px}
+.ff h4{margin:0 0 6px;color:var(--navy);text-align:center}
+.ff svg{display:block;width:100%;font-family:inherit}
+.ff path{stroke:var(--line);stroke-width:3;fill:none}
+.ff path.on{stroke:var(--blue);stroke-width:4;stroke-dasharray:9 7;animation:kout2 .7s linear infinite}
+.ff path.on.in{animation-name:kin2}
+.ff path.on.both{animation-direction:alternate;animation-duration:1.2s;stroke-dashoffset:0}
+.ff rect{fill:var(--card);stroke:var(--line);stroke-width:2}
+.ff g.on rect{fill:var(--soft);stroke:var(--blue);stroke-width:4}
+.ff g.dead rect{stroke:#d64545;stroke-dasharray:7 5}
+.ff text{fill:var(--tx);font-size:14px;font-weight:700;text-anchor:middle}
+.ff .sub{fill:var(--mu);font-size:12px;font-weight:400}
+.ff pre{font-size:13px;min-height:96px;text-align:left}
+.ff .ff-dots{letter-spacing:5px;color:var(--blue)}
+@keyframes kout2{to{stroke-dashoffset:-16}}
+@keyframes kin2{to{stroke-dashoffset:16}}
 </style>
 </head>
 <body>
@@ -604,7 +635,7 @@ count();
 const comps = {
   cluster: ['Cluster', 'A group of machines that work together like one big computer. It has a control plane and worker nodes.'],
   node: ['Node', 'One machine in the cluster. Pods run on it. A single pod cannot be split between two nodes.<br><b>In my own words:</b> "A node is a machine, such as a server, in a cluster. It runs the pods."'],
-  plane: ['Control plane', 'The part that makes decisions: where pods go, and what to do when something fails.<br><b>In my own words:</b> "The control plane is the brain of the cluster. It knows the state of the cluster, decides which node will run each pod, and replaces pods when they are lost."'],
+  plane: ['Control plane', 'The part that makes decisions: where pods go, and what to do when something fails.<br><b>In my own words:</b> "The control plane is the brain of the cluster. It knows the state of the cluster, decides which node will run each pod, and replaces pods when they are lost."<br>"The API server is the component of the control plane that receives requests from users through kubectl, and from the other parts of the cluster. It is the only door to the cluster."<br>"etcd is the database where the state of the cluster is stored. Every change is saved there."<br>"The Scheduler decides which node each pod will run on, based on its requests for CPU and memory, and on rules."<br>"The Controller manager takes actions to make the actual state match the desired state that the user asked for. It reads and writes through the API server."'],
   container: ['Container', 'A running instance of an image. In Kubernetes it always runs inside a pod.'],
   replica: ['Replica', 'One copy of a pod. <code>replicas: 3</code> means three identical pods.'],
   namespace: ['Namespace', 'A way to separate resources inside one cluster, for example <code>dev</code> and <code>prod</code>.'],
@@ -673,11 +704,38 @@ const nodeScene = () => {
 };
 
 const planeParts = {
-  api: ['🚪 API server', 'The <b>front door</b> of the cluster. Every request passes through it: yours, the nodes\' and the other parts\'. It checks who you are and what you are allowed to do.', 'The front desk that takes every order.', '<code>kubectl get pods</code> asks the API server.'],
-  etcd: ['📒 etcd', 'The cluster\'s <b>database</b>. It stores the whole state: what you asked for and what exists. Only the API server talks to it. Back it up!', 'The order book: if it is lost, the restaurant forgets everything.', 'It remembers <code>replicas: 3</code>.'],
-  scheduler: ['🗺️ Scheduler', 'Chooses <b>which node</b> gets each new pod, looking at free CPU, memory and rules. It only decides; the kubelet on that node starts the pod.', 'The person who says "kitchen 2 has a free stove".', 'A new pod is <code>Pending</code> until it is scheduled.'],
-  controller: ['🔁 Controller manager', 'Runs many <b>controllers</b> in a loop: they compare <b>wanted</b> with <b>real</b> and fix the difference.', 'The inspector who counts the trays again and again.', 'Wanted 3, found 2: create 1.']
+  api: ['🚪 API server', 'The <b>front door</b> of the cluster. Every request passes through it: yours, the nodes\' and the other parts\'. It checks who you are and what you are allowed to do.<br><br><b>In my own words:</b> "The API server is the component of the control plane that receives requests from users through kubectl, and from the other parts of the cluster. It is the only door to the cluster."', 'The front desk that takes every order.', '<code>kubectl get pods</code> asks the API server.'],
+  etcd: ['📒 etcd', 'The cluster\'s <b>database</b>. It stores the whole state: what you asked for and what exists. Only the API server talks to it. Back it up!<br><br><b>In my own words:</b> "etcd is the database where the state of the cluster is stored. Every change is saved there."', 'The order book: if it is lost, the restaurant forgets everything.', 'It remembers <code>replicas: 3</code>.'],
+  scheduler: ['🗺️ Scheduler', 'Chooses <b>which node</b> gets each new pod, looking at free CPU, memory and rules. It only decides; the kubelet on that node starts the pod.<br><br><b>In my own words:</b> "The Scheduler decides which node each pod will run on, based on its requests for CPU and memory, and on rules."', 'The person who says "kitchen 2 has a free stove".', 'A new pod is <code>Pending</code> until it is scheduled.'],
+  controller: ['🔁 Controller manager', 'Runs many <b>controllers</b> in a loop: they compare <b>wanted</b> with <b>real</b> and fix the difference.<br><br><b>In my own words:</b> "The Controller manager takes actions to make the actual state match the desired state that the user asked for. It reads and writes through the API server."', 'The inspector who counts the trays again and again.', 'Wanted 3, found 2: create 1.']
 };
+planeParts.api[4] = `<div class="mini">
+  <div class="sc">${B('⌨️ kubectl', 'you')}${B('👨‍🍳 kubelet', 'nodes')}${B('🗺️ Scheduler')}${B('🔁 Controllers')}</div>
+  <div class="down">all requests ↓</div>
+  <div class="sc">${W('🚪 API server · the only door', B('1. Who are you?') + A() + B('2. Are you allowed?') + A() + B('3. Is it valid?'))}</div>
+  <div class="down">save or read ⇅</div>
+  <div class="sc">${B('📒 etcd')}</div></div>`;
+planeParts.etcd[4] = `<div class="mini">
+  <div class="sc">${B('⌨️ kubectl', '✖ no direct access')}${A('request')}${B('🚪 API server', 'the only one with access')}</div>
+  <div class="down">read · write ⇅</div>
+  <div class="sc">  <div class="store"><b>📒 etcd: state of the cluster</b>
+    <div>deployment/pizza → replicas: 3</div><div>pod/pizza-1 → node 1</div><div>pod/pizza-2 → node 2</div>
+    <div class="new">✨ pod/pizza-3 → node 3 (new change saved)</div></div></div></div>`;
+
+planeParts.scheduler[4] = (() => {
+  const node = (n, cpu, mem, verdict, why, cls) => `<div class="snode ${cls}"><b>🖥️ Node ${n}</b>
+    <small>free CPU: ${cpu}</small><small>free memory: ${mem}</small><strong>${verdict}</strong><small>${why}</small></div>`;
+  return `<div class="mini">
+    <div class="sc">${B('🫛 new pod · Pending', 'requests: CPU 500m · memory 256Mi')}</div>
+    <div class="down">🗺️ Scheduler checks every node ↓</div>
+    <div class="snodes">
+      ${node(1, '100m', '2Gi', '❌ no', 'not enough CPU', 'no')}
+      ${node(2, '1500m', '1Gi', '✅ chosen', 'CPU and memory both fit', 'yes')}
+      ${node(3, '800m', '128Mi', '❌ no', 'not enough memory', 'no')}
+    </div>
+    <div class="sc">${B('1. Filter', 'remove nodes that do not fit')}${A('then')}${B('2. Score', 'pick the best one')}${A('then')}${B('3. kubelet', 'starts the pod')}</div></div>`;
+})();
+
 const planeScene = () => {
   const part = (k, sub) => `<button class="pp" data-cp="${k}"><b>${planeParts[k][0]}</b><small>${sub}</small></button>`;
   return `<div class="cl">
@@ -889,6 +947,57 @@ kubectl delete -f pizza.yaml`]
 };
 
 const panel = document.getElementById('cinfo'), extra = document.getElementById('cmore');
+// step-by-step: what happens when a node dies and its pod is lost
+const failureFlow = () => {
+  const at = { api: [380, 165], you: [75, 165], ctl: [130, 40], etcd: [380, 40], sch: [630, 40], n2: [210, 295], n3: [550, 295] };
+  const names = { you: '🧑‍💻 You', ctl: '🔁 Controller mgr', etcd: '📒 etcd', sch: '🗺️ Scheduler', api: '🚪 API server', n2: '🖥️ Node 2', n3: '🖥️ Node 3' };
+  // title, terminal, explanation, moving lines (">" from API server, "<" to it), lit boxes, node 2 text, node 3 text
+  const steps = [
+    ['You check the status', '$ kubectl get pods\napi-1  Running\napi-2  Running\napi-3  Running', 'You ask the <b>API server</b>. It reads <b>etcd</b> and answers: 3 wanted, 3 running.', 'you< etcd> you>', 'you api etcd', '2 pods', '1 pod'],
+    ['Something crashes', '💥 Node 3 loses power', 'Node 3 dies with <b>api-3</b> on it. Its kubelet <b>stops sending reports</b>.', '', 'n3', '2 pods', '💥 dead'],
+    ['The problem is detected', 'node3   NotReady', 'The <b>Node controller</b> notices the missing reports through the API server and marks the node <b>NotReady</b>. After a few minutes, its pods are removed.', 'ctl> api-etcd', 'ctl api etcd n3', '2 pods', '💥 NotReady'],
+    ['The controller acts', 'wanted: 3   real: 2\ncreate api-4 (Pending)', 'The <b>ReplicaSet controller</b> sees one pod missing and asks the API server to create <b>api-4</b>. It has no node yet.', 'ctl< etcd>', 'ctl api etcd', '2 pods', '💥 NotReady'],
+    ['The Scheduler decides', 'api-4  →  node2', 'The <b>Scheduler</b> sees a pod with no node, checks CPU, memory and rules, and chooses <b>Node 2</b>. The decision is saved in etcd.', 'sch> sch< etcd>', 'sch api etcd', '2 pods', '💥 NotReady'],
+    ['The kubelet starts it', 'api-4  ContainerCreating', 'The <b>kubelet</b> on Node 2 sees the pod assigned to it, pulls the image and starts the container.', 'n2> n2<', 'n2 api', '✨ 3 pods', '💥 NotReady'],
+    ['You check again', '$ kubectl get pods\napi-1  Running\napi-2  Running\napi-4  Running', 'Back to 3, and you did nothing. Notice every line goes <b>through the API server</b>.', 'you< etcd> you>', 'you api etcd n2', '3 pods', '💥 NotReady']
+  ];
+  const lines = Object.keys(at).filter(k => k !== 'api').map(k => `<path data-l="${k}" d="M${at.api} L${at[k]}"/>`).join('');
+  const boxes = Object.keys(at).map(k => `<g data-b="${k}" transform="translate(${at[k]})"><rect x="-68" y="-27" width="136" height="54" rx="10"/><text y="${k[0] === 'n' ? -4 : 5}">${names[k]}</text>${k[0] === 'n' ? '<text class="sub" y="16"></text>' : ''}</g>`).join('');
+  const el = document.createElement('div');
+  el.className = 'ff';
+  el.innerHTML = `<h4>🎬 A node dies: step by step</h4>
+    <svg viewBox="0 0 760 330" role="img" aria-label="Every component communicates through the API server">${lines}${boxes}</svg>
+    <p class="ff-title" aria-live="polite"></p><pre></pre><div class="pinfo"></div>
+    <div class="ctrl"><button data-go="-1">← Back</button><span class="ff-dots"></span><button data-go="1">Next →</button></div>`;
+  let i = 0;
+  const q = sel => el.querySelector(sel);
+  const draw = () => {
+    const [title, term, text, flow, lit, n2, n3] = steps[i];
+    q('.ff-title').innerHTML = `<b>Step ${i + 1}: ${title}</b>`;
+    q('pre').textContent = term;
+    q('.pinfo').innerHTML = text;
+    const moves = {};
+    for (const m of flow.split(' ').filter(Boolean)) {
+      if (m === 'api-etcd') moves.etcd = 'out';
+      else {
+        const k = m.slice(0, -1), dir = m.endsWith('>') ? 'out' : 'in';
+        moves[k] = moves[k] && moves[k] !== dir ? 'both' : dir;
+      }
+    }
+    el.querySelectorAll('[data-l]').forEach(l => l.setAttribute('class', moves[l.dataset.l] ? `on ${moves[l.dataset.l]}` : ''));
+    el.querySelectorAll('[data-b]').forEach(g => g.setAttribute('class', lit.split(' ').includes(g.dataset.b) ? 'on' : ''));
+    q('[data-b="n2"] .sub').textContent = n2;
+    q('[data-b="n3"] .sub').textContent = n3;
+    if (i > 0 && i < steps.length) q('[data-b="n3"]').classList.add('dead');
+    q('.ff-dots').textContent = steps.map((_, k) => k === i ? '●' : '○').join('');
+    q('[data-go="-1"]').disabled = i === 0;
+    q('[data-go="1"]').textContent = i === steps.length - 1 ? '↺ Start again' : 'Next →';
+  };
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { i = (i + Number(b.dataset.go) + steps.length) % steps.length; draw(); });
+  draw();
+  return el;
+};
+
 // one click on a concept shows its description and its picture together
 function render(key, title, text) {
   panel.innerHTML = `<b>${title}</b><br>${text}`;
@@ -896,6 +1005,7 @@ function render(key, title, text) {
   extra.hidden = false;
   extra.innerHTML = `<div class="sc">${scene}</div><div class="tip"><b>Kitchen:</b> ${kitchen}</div><pre></pre>`;
   extra.querySelector('pre').textContent = code;
+  if (key === 'plane') extra.append(failureFlow());
 }
 extra.onclick = event => {
   const c = event.target.closest('[data-cmd]');
@@ -906,9 +1016,9 @@ extra.onclick = event => {
   }
   const b = event.target.closest('[data-cp]');
   if (!b) return;
-  const [title, text, kitchen, example] = planeParts[b.dataset.cp];
+  const [title, text, kitchen, example, picture = ''] = planeParts[b.dataset.cp];
   extra.querySelectorAll('[data-cp]').forEach(x => x.classList.toggle('on', x === b));
-  extra.querySelector('.pinfo').innerHTML = `<b>${title}</b><br>${text}<br><br>🍳 <b>Kitchen:</b> ${kitchen}<br>💡 <b>Example:</b> ${example}`;
+  extra.querySelector('.pinfo').innerHTML = `<b>${title}</b><br>${text}${picture}<br>🍳 <b>Kitchen:</b> ${kitchen}<br>💡 <b>Example:</b> ${example}`;
 };
 const buttons = document.querySelectorAll('.comp');
 for (const g of document.querySelectorAll('.kdia [data-n]')) g.onclick = () => document.querySelector(`.comp[data-c="${g.dataset.n}"]`).click();
