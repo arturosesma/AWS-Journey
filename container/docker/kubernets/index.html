@@ -108,7 +108,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .comp:hover,.comp.on{background:var(--blue);color:#fff}
 #cinfo{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px 14px;min-height:56px}
 @media(max-width:700px){.comps{grid-template-columns:repeat(2,1fr)}}
-.kwrap{overflow-x:auto;margin-top:14px}
+.kframe{margin-top:28px;border:2px solid var(--line);border-radius:14px;padding:14px 14px 4px}
+.kwrap{overflow-x:auto}
 .kdia{display:block;width:100%;min-width:620px;font-family:inherit}
 .kdia text{fill:var(--tx);font-size:14px;font-weight:600;text-anchor:middle}
 .kdia .sub{fill:var(--mu);font-size:12px;font-weight:400}
@@ -122,6 +123,78 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .fl.cf{stroke:#e8830c}
 @keyframes kmove{to{stroke-dashoffset:-14}}
 @media(prefers-reduced-motion:reduce){.fl{animation:none}}
+.other{margin:16px 0 8px;font-size:14px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.comp.small{font-size:14px;padding:7px 6px;border-width:1px;border-style:dashed}
+#cinfo{cursor:pointer;border:2px solid transparent;transition:border-color .2s}
+#cinfo:hover{border-color:var(--blue)}
+.peek{display:inline-block;margin-top:8px;font:inherit;font-size:14px;font-weight:600;color:#fff;background:var(--blue);border:0;border-radius:8px;padding:5px 14px;cursor:pointer}
+#cmore{margin-top:10px;border:2px solid var(--blue);border-radius:14px;padding:14px;animation:kpop .35s ease-out}
+#cmore[hidden]{display:none}
+.sc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.bx{border:2px solid var(--blue);border-radius:10px;background:var(--card);padding:8px 12px;text-align:center;font-size:14px;font-weight:600;animation:kpop .5s ease-out both}
+.bx small{display:block;color:var(--mu);font-size:11px;font-weight:400}
+.wb{border:2px dashed var(--blue);border-radius:14px;background:var(--soft);padding:6px 10px 10px;text-align:center}
+.wb>b{display:block;font-size:12px;color:var(--blue);margin-bottom:6px}
+.wb .sc{margin:0}
+.ar{font-size:11px;font-weight:700;color:var(--blue);text-align:center;width:74px}
+.ar i{display:block;height:3px;margin-top:3px;background:repeating-linear-gradient(90deg,var(--blue) 0 8px,transparent 8px 14px);animation:kdash .7s linear infinite}
+.bx.die{animation:kdie 4s ease-in-out infinite}
+.bx.born{animation:kborn 4s ease-in-out infinite}
+@keyframes kpop{from{opacity:0;transform:scale(.85)}}
+@keyframes kdash{to{background-position:14px 0}}
+@keyframes kdie{0%,30%{opacity:1}45%,90%{opacity:.15;border-color:#d64545;transform:rotate(-6deg)}100%{opacity:1}}
+@keyframes kborn{0%,50%{opacity:0;transform:scale(.4)}65%,90%{opacity:1;transform:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#cmore,#cmore *{animation:none!important}}
+.cl{flex-basis:100%;text-align:center}
+.cout{display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:14px}
+.cout .ar{width:auto}
+.cbox{border:4px solid var(--blue);border-radius:22px;background:var(--soft);padding:0 12px 12px;margin-top:6px;box-shadow:0 0 0 6px #1d63ed22}
+.ctitle{background:var(--blue);color:#fff;font-weight:800;letter-spacing:.04em;margin:0 -12px 12px;padding:10px;border-radius:17px 17px 0 0}
+.cplane{border:2px solid var(--navy);border-radius:12px;background:var(--card);padding:8px}
+.cplane b{display:block;color:var(--navy);margin-bottom:6px}
+.cplane span{display:inline-block;border:1px solid var(--blue);border-radius:8px;padding:2px 10px;margin:3px;font-size:13px}
+.cwires{display:flex;justify-content:space-around;height:28px}
+.cwires i{width:3px;background:repeating-linear-gradient(180deg,var(--blue) 0 8px,transparent 8px 14px);animation:kdown .7s linear infinite}
+.cnodes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cnode{border:2px solid var(--navy);border-radius:10px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.chead{background:var(--navy);color:var(--card);font-weight:800;font-size:13px;padding:6px}
+.chead small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.cpods{flex:1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-content:center;padding:10px 4px;min-height:112px}
+.cpod{border:2px dashed var(--blue);border-radius:50%;width:52px;height:52px;display:flex;flex-direction:column;justify-content:center;font-size:11px;font-weight:700;line-height:1.2}
+.cpod span{font-size:17px}
+.cfoot{border-top:1px solid var(--line);font-size:11px;color:var(--mu);padding:4px}
+.cfoot i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2ea44f;margin-right:3px;animation:kblink 1.4s ease-in-out infinite}
+.cfoot i:nth-child(2){animation-delay:.3s}
+.cfoot i:nth-child(3){animation-delay:.6s}
+.cnode.die{animation:kdie 6s ease-in-out infinite}
+.cpod.born{animation:kborn 6s ease-in-out infinite;border-color:#2ea44f}
+.cnote{margin-top:10px;font-size:14px}
+@keyframes kdown{to{background-position:0 14px}}
+@keyframes kblink{50%{opacity:.2}}
+@media(max-width:600px){.cnodes{grid-template-columns:1fr}.cwires{display:none}}
+.ntop{display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.down{font-size:12px;font-weight:700;color:var(--blue);margin-top:4px;animation:kbob 1s ease-in-out infinite}
+@keyframes kbob{50%{transform:translateY(4px)}}
+.server{border:4px solid var(--navy);border-radius:18px;overflow:hidden;background:var(--soft)}
+.shead{background:var(--navy);color:var(--card);font-weight:800;padding:10px}
+.shead small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#35c46a;animation:kblink 1.4s ease-in-out infinite}
+.npods{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;padding:14px 8px}
+.npod{border:3px dashed var(--blue);border-radius:22px;background:var(--card);padding:8px 14px;min-width:130px}
+.npod b,.npod small{display:block}
+.npod small{color:var(--mu);font-size:11px;margin-bottom:6px}
+.nc{display:block;background:var(--blue);color:#fff;border-radius:8px;padding:4px 8px;margin-top:4px;font-size:13px;font-weight:600}
+.npod.born{animation:kborn 6s ease-in-out infinite;border-color:#2ea44f}
+.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 10px}
+.agents div{background:var(--card);border:1px solid var(--blue);border-radius:10px;padding:8px 4px;font-size:12px;color:var(--mu)}
+.agents b{display:block;color:var(--tx);font-size:13px}
+.meters{padding:10px 14px 12px}
+.meter{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;margin-top:4px}
+.meter span{width:56px;text-align:left}
+.meter i{flex:1;height:10px;border-radius:6px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.meter u{display:block;height:100%;background:var(--blue);animation:kfill 1.5s ease-out}
+@keyframes kfill{from{width:0}}
+@media(max-width:600px){.agents{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -140,6 +213,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <div class="tip"><b>Why K8s?</b> <code>K</code> + 8 letters (<code>ubernete</code>) + <code>s</code>. The 8 counts <b>letters</b>, not components.</div>
 <p>It was created at Google and is now maintained by the <b>Cloud Native Computing Foundation (CNCF)</b>.</p>
 <div class="tip"><b>Kitchen:</b> Docker runs <b>one kitchen</b>. Kubernetes is the manager of a <b>chain of restaurants</b>, with a rule book that works the same in any city: any cloud, or your own servers.</div>
+<p><b>In my own words:</b> "Kubernetes is a technology originally developed by Google that is now open source. It orchestrates containers: it decides where they run, and if one fails, it restarts or replaces it."</p>
 
 <h3>The big idea: desired state</h3>
 <p>You do not give orders one by one. You write <b>what you want</b> in a <a href="#yaml">YAML</a> file, and Kubernetes keeps working until reality matches it.</p>
@@ -159,7 +233,20 @@ Kubernetes does:  starts 1 more</pre>
 <button class="comp" data-c="deployment">🔁 Deployment</button>
 <button class="comp" data-c="statefulset">🗃️ StatefulSet</button>
 </div>
-<div id="cinfo" aria-live="polite">👆 Select a component. We will add notes to each one as we study it.</div>
+<h4 class="other">Other concepts</h4>
+<div class="comps">
+<button class="comp small" data-c="cluster">🏙️ Cluster</button>
+<button class="comp small" data-c="node">🖥️ Node</button>
+<button class="comp small" data-c="plane">🧠 Control plane</button>
+<button class="comp small" data-c="container">🐳 Container</button>
+<button class="comp small" data-c="replica">👯 Replica</button>
+<button class="comp small" data-c="namespace">🗂️ Namespace</button>
+<button class="comp small" data-c="manifest">📄 Manifest</button>
+<button class="comp small" data-c="kubectl">⌨️ kubectl</button>
+</div>
+<div id="cinfo" aria-live="polite">👆 Select a component, then click this box to see it alive.</div>
+<div id="cmore" hidden></div>
+<div class="kframe">
 <div class="kwrap"><svg class="kdia" viewBox="0 0 800 420" role="img" aria-label="Users reach Ingress, then a Service, then web pods of a Deployment. The pods call a database Service, which reaches a StatefulSet pod with a Volume. ConfigMap and Secret give settings to pods.">
 <g class="kf" data-n="deployment"><rect x="500" y="8" width="170" height="166" rx="12"/><text x="585.0" y="26">🔁 Deployment</text></g>
 <g class="kf" data-n="statefulset"><rect x="500" y="235" width="170" height="100" rx="12"/><text x="585.0" y="253">🗃️ StatefulSet</text></g>
@@ -184,6 +271,7 @@ Kubernetes does:  starts 1 more</pre>
 <g class="kn" data-n="secret"><rect x="330" y="360" width="110" height="50" rx="10"/><text x="385.0" y="382">🔑 Secret</text><text class="sub" x="385.0" y="399">password</text></g>
 </svg></div>
 <p><small><span style="color:var(--blue)">● blue lines</span>: requests and data &nbsp; <span style="color:#e8830c">● orange lines</span>: settings given to a pod</small></p>
+</div>
 <h3>Where does it fit?</h3>
 <table>
 <tr><th>Tool</th><th>What it does</th><th>Scope</th></tr>
@@ -481,6 +569,14 @@ count();
 <script>
 (() => {
 const comps = {
+  cluster: ['Cluster', 'A group of machines that work together like one big computer. It has a control plane and worker nodes.'],
+  node: ['Node', 'One machine in the cluster. Pods run on it. A single pod cannot be split between two nodes.<br><b>In my own words:</b> "A node is a machine, such as a server, in a cluster. It runs the pods."'],
+  plane: ['Control plane', 'The part that makes decisions: where pods go, and what to do when something fails.'],
+  container: ['Container', 'A running instance of an image. In Kubernetes it always runs inside a pod.'],
+  replica: ['Replica', 'One copy of a pod. <code>replicas: 3</code> means three identical pods.'],
+  namespace: ['Namespace', 'A way to separate resources inside one cluster, for example <code>dev</code> and <code>prod</code>.'],
+  manifest: ['Manifest', 'The YAML file where you write what you want (the desired state).'],
+  kubectl: ['kubectl', 'The command-line tool that talks to the cluster.'],
   pod: ['Pod', 'The smallest unit: one or more containers that run together.'],
   service: ['Service', 'A stable name and address to reach a group of pods.'],
   ingress: ['Ingress', 'Routes web traffic from outside the cluster to services.'],
@@ -490,13 +586,259 @@ const comps = {
   deployment: ['Deployment', 'Runs identical copies of an app without saved state, and updates them.'],
   statefulset: ['StatefulSet', 'Like a Deployment, but each pod keeps its own name and storage. Used for databases.']
 };
+// "See it alive": a picture, the kitchen version and an example for each concept
+const B = (t, sub = '', cls = '') => `<div class="bx ${cls}">${t}${sub ? `<small>${sub}</small>` : ''}</div>`;
+const W = (title, inner) => `<div class="wb"><b>${title}</b><div class="sc">${inner}</div></div>`;
+const A = (label = '') => `<div class="ar">${label}<i></i></div>`;
+
+const clusterScene = () => {
+  const pod = (name, cls = '') => `<div class="cpod ${cls}"><span>🐳</span>${name}</div>`;
+  const node = (n, pods, cls = '') => `<div class="cnode ${cls}"><div class="chead">🖥️ NODE ${n}<small>a real machine</small></div>
+    <div class="cpods">${pods}</div><div class="cfoot"><i></i><i></i><i></i> kubelet</div></div>`;
+  return `<div class="cl">
+    <div class="cout">🧑‍💻 You + ⌨️ kubectl${A('orders')}</div>
+    <div class="cbox">
+      <div class="ctitle">☸️ ONE CLUSTER = many machines working as one</div>
+      <div class="cplane"><b>🧠 CONTROL PLANE (the boss)</b>
+        <span>🚪 API server</span><span>📒 etcd</span><span>🗺️ Scheduler</span><span>🔁 Controllers</span></div>
+      <div class="cwires"><i></i><i></i><i></i></div>
+      <div class="cnodes">
+        ${node(1, pod('web') + pod('api'))}
+        ${node(2, pod('web') + pod('db') + pod('web', 'born') + pod('api', 'born'))}
+        ${node(3, pod('web') + pod('api'), 'die')}
+      </div>
+      <div class="cnote">👀 Watch: <b>node 3 fails</b> 💥 and <b>replacements for its 2 pods appear on node 2</b></div>
+    </div>
+  </div>`;
+};
+
+const nodeScene = () => {
+  const box = c => `<span class="nc">🐳 ${c}</span>`;
+  const pod = (name, ip, inner, cls = '') => `<div class="npod ${cls}"><b>🫛 ${name}</b><small>IP ${ip}</small>${inner}</div>`;
+  const meter = (label, pct) => `<div class="meter"><span>${label}</span><i><u style="width:${pct}%"></u></i><span>${pct}%</span></div>`;
+  return `<div class="cl">
+    <div class="ntop">
+      <div><div class="bx">🧠 Control plane<small>"run this pod"</small></div><div class="down">orders ↓</div></div>
+      <div><div class="bx">🗄️ Registry<small>gives the images</small></div><div class="down">pull image ↓</div></div>
+    </div>
+    <div class="server">
+      <div class="shead"><span class="led"></span> 🖥️ ONE NODE = one machine <small>physical server or virtual machine (EC2)</small></div>
+      <div class="npods">
+        ${pod('web', '10.1.0.4', box('nginx'))}
+        ${pod('api', '10.1.0.5', box('api') + box('log helper'))}
+        ${pod('new pod', '10.1.0.6', box('api'), 'born')}
+      </div>
+      <div class="agents">
+        <div><b>👨‍🍳 kubelet</b>keeps the pods running</div>
+        <div><b>⚙️ container runtime</b>runs the containers</div>
+        <div><b>🔀 kube-proxy</b>directs Service traffic</div>
+      </div>
+      <div class="meters">${meter('CPU', 60)}${meter('Memory', 75)}</div>
+    </div>
+    <div class="cnote">👀 A <b>new pod arrives</b>. It only fits if the node has enough free CPU and memory.</div>
+  </div>`;
+};
+
+const more = {
+pod: [W('🫛 Pod · IP 10.1.0.7', B('🐳 api', 'main app') + A('localhost') + B('🐳 helper', 'sidecar')),
+'A tray: everything on it travels together.',
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pizza
+  labels:
+    app: pizza
+spec:
+  containers:
+    - name: pizza
+      image: nginx:alpine`],
+service: [B('👤 caller') + A('pizza') + B('🪟 Service', 'fixed name') + A('shares') + W('pods with app: pizza', B('🫛 1') + B('🫛 2') + B('🫛 3')),
+'The serving window: always in the same place, even when the cooks change.',
+`apiVersion: v1
+kind: Service
+metadata:
+  name: pizza
+spec:
+  selector:
+    app: pizza      # which pods
+  ports:
+    - port: 80
+      targetPort: 80`],
+ingress: [B('🌍 Internet') + A('HTTP') + B('🚪 Ingress', 'reads host and path') + A('route') + W('Services', B('/pizza', 'pizza') + B('/books', 'books')),
+'The host at the front door who takes each guest to the right table. It needs an Ingress controller; newer projects also use the Gateway API.',
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  rules:
+    - host: pizza.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pizza
+                port:
+                  number: 80`],
+configmap: [B('📝 ConfigMap', 'DB_HOST=db') + A('env') + W('🫛 Pod', B('🐳 api', 'reads DB_HOST')),
+'The note on the wall: everyone in the kitchen can read it.',
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-settings
+data:
+  DB_HOST: db
+# in the container:
+#   envFrom:
+#     - configMapRef:
+#         name: api-settings`],
+secret: [B('🔑 Secret', 'DB_PASSWORD=••••') + A('env') + W('🫛 Pod', B('🐳 api', 'reads it')),
+'The key box. Remember: base64 is not encryption, so protect access and keep real Secrets out of Git.',
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: db-secret
+type: Opaque
+stringData:          # plain text here, stored as base64
+  DB_PASSWORD: change-me`],
+volume: [W('🫛 db pod', B('🐳 postgres')) + A('writes') + B('💾 PersistentVolume', 'stays if the pod dies'),
+'The pantry: the cook can change, the food stays.',
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi`],
+deployment: [W('🔁 Deployment · replicas: 3', B('🫛 web 1') + B('🫛 web 2') + B('💥 web 3', 'fails', 'die') + B('✨ web 4', 'new', 'born')),
+'The rule "always 3 trays". Watch one fail and a new one appear.',
+`apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pizza
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: pizza
+  template:
+    metadata:
+      labels:
+        app: pizza
+    spec:
+      containers:
+        - name: pizza
+          image: nginx:alpine`],
+statefulset: [W('🗃️ StatefulSet', W('db-0', B('🫛') + B('💾 disk 0')) + W('db-1', B('🫛') + B('💾 disk 1'))),
+'Numbered cooks, each with a personal shelf. Copies do not share data by themselves.',
+`apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+spec:
+  serviceName: db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi`],
+cluster: [clusterScene(),
+'The whole restaurant chain.',
+`minikube start
+kubectl cluster-info`],
+node: [nodeScene(),
+'One kitchen, with limited stoves (CPU) and space (memory).',
+`kubectl get nodes
+kubectl describe node minikube`],
+plane: [W('🧠 Control plane', B('🚪 API server') + B('📒 etcd') + B('🗺️ Scheduler') + B('🔁 Controllers')) + A('orders') + B('🖥️ Nodes'),
+'The manager\'s office: decides, but does not cook.',
+`kubectl get pods -n kube-system`],
+container: [B('📦 Image', 'nginx:alpine') + A('run') + W('🫛 Pod', B('🐳 Container', 'running')),
+'The served dish, made from the frozen meal kit.',
+`containers:
+  - name: pizza
+    image: nginx:alpine`],
+replica: [B('📄 replicas: 3') + A('creates') + B('🫛 copy 1') + B('🫛 copy 2') + B('🫛 copy 3'),
+'Three identical trays of the same order.',
+`kubectl scale deployment pizza --replicas=3
+kubectl get pods`],
+namespace: [W('🗂️ dev', B('🫛 api') + B('🫛 db')) + W('🗂️ prod', B('🫛 api') + B('🫛 db')),
+'Two dining rooms in one restaurant: same names, no mixing. Namespaces alone do not block network traffic.',
+`kubectl create namespace dev
+kubectl get pods -n dev`],
+manifest: [B('📄 YAML', 'what I want') + A('apply') + B('☸️ Cluster', 'makes it real'),
+'The order sheet.',
+`apiVersion: v1   # which API version
+kind: Pod        # what type of object
+metadata:        # its name and labels
+  name: pizza
+spec:            # what you want
+  containers:
+    - name: pizza
+      image: nginx:alpine`],
+kubectl: [B('🧑 You') + A('type') + B('⌨️ kubectl') + A('asks') + B('🚪 API server'),
+'The waiter who takes your order to the manager.',
+`kubectl apply -f pizza.yaml
+kubectl get pods
+kubectl describe pod NAME
+kubectl logs NAME
+kubectl delete -f pizza.yaml`]
+};
+
+const panel = document.getElementById('cinfo'), extra = document.getElementById('cmore');
+let current = null;
+function render(key, title, text) {
+  current = key;
+  extra.hidden = true;
+  panel.innerHTML = `<b>${title}</b><br>${text}<br><button class="peek" aria-expanded="false">✨ See it alive</button>`;
+}
+panel.onclick = () => {
+  if (!current) return;
+  const open = extra.hidden;
+  extra.hidden = !open;
+  const button = panel.querySelector('.peek');
+  button.textContent = open ? '▲ Close' : '✨ See it alive';
+  button.setAttribute('aria-expanded', open);
+  if (!open) return;
+  const [scene, kitchen, code] = more[current];
+  extra.innerHTML = `<div class="sc">${scene}</div><div class="tip"><b>Kitchen:</b> ${kitchen}</div><pre></pre>`;
+  extra.querySelector('pre').textContent = code;
+};
 const buttons = document.querySelectorAll('.comp');
 for (const g of document.querySelectorAll('.kdia [data-n]')) g.onclick = () => document.querySelector(`.comp[data-c="${g.dataset.n}"]`).click();
 for (const b of buttons) b.onclick = () => {
   buttons.forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.kdia [data-n]').forEach(g => g.classList.toggle('on', g.dataset.n === b.dataset.c));
   const [title, text] = comps[b.dataset.c];
-  document.getElementById('cinfo').innerHTML = `<b>${title}</b><br>${text}`;
+  render(b.dataset.c, title, text);
 };
 })();
 </script>
