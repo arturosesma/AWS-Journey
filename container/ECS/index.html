@@ -93,6 +93,17 @@ h3{margin:22px 0 8px;font-size:17px;color:var(--navy)}
 .xnet>small{position:absolute;top:2px;left:8px;font-size:11px;font-weight:700;color:var(--blue)}
 .xsite{flex:none}
 @media(max-width:700px){.xmap{display:flex;flex-direction:column}.xl1{order:1}.xhost{order:2}.xl2{order:3}.xnet{flex-direction:column;align-items:stretch}}
+/* ECS colors: warm yellow instead of the Docker blue */
+:root{--bg:#fff8e1;--card:#fff;--tx:#2b2106;--mu:#76662f;--line:#f1dfa6;--blue:#a86500;--navy:#5c3b00;--soft:#fff0c2}
+header{background:linear-gradient(135deg,#ffd54a,#ffb300);color:#2b2106}
+header a{color:#4a3000}
+#theme{color:#2b2106;background:#ffffff66;border-color:#2b210655}
+:root.dark{--bg:#181305;--card:#241d09;--tx:#f8efd2;--mu:#bfae77;--line:#4a3c14;--blue:#ffc22e;--navy:#ffd977;--soft:#362b0c}
+:root.dark header{background:linear-gradient(135deg,#2b2003,#6b4e00);color:#fff3cc}
+:root.dark header a,:root.dark #theme{color:#fff3cc}
+:root.dark #theme{background:#ffffff1a;border-color:#fff3cc55}
+header h1{display:flex;align-items:center;gap:12px}
+header h1 svg{flex:none}
 </style>
 </head>
 <body>
@@ -100,7 +111,13 @@ h3{margin:22px 0 8px;font-size:17px;color:var(--navy)}
 <header><div class="wrap">
 <button id="theme">🌓 Theme</button>
 <a href="../../index.html">← Back to AWS notes</a> · <a href="../docker/index.html">Docker</a>
-<h1>🚢 Amazon ECS</h1>
+<h1><svg width="52" height="52" viewBox="0 0 64 64" role="img" aria-label="Amazon ECS">
+<rect width="64" height="64" rx="10" fill="#ed7100"/>
+<g fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round">
+<path d="M32 9 52 20.5v23L32 55 12 43.500v-23Z"/>
+<path d="M22 26l10-5.500 10 5.500v12L32 43.500 22 38Z"/>
+<path d="M22 26l10 5.500 10-5.500M32 31.500v12"/>
+</g></svg>Amazon ECS</h1>
 <p>Elastic Container Service: AWS runs and looks after your containers.</p>
 </div></header>
 <main>

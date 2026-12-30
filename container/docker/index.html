@@ -97,7 +97,7 @@ h3{margin:22px 0 8px;font-size:17px;color:var(--navy)}
 <script>try{if(localStorage.getItem('aws-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
 </head>
 <body>
-<header><div class="wrap"><button id="theme">🌓 Theme</button><a href="../../index.html">← My path to AWS</a><h1>🐳 Docker</h1><p>Package it once, run it anywhere</p></div></header>
+<header><div class="wrap"><button id="theme">🌓 Theme</button><a href="../../index.html">← My path to AWS</a><h1 style="display:flex;align-items:center;gap:12px"><svg width="56" height="48" viewBox="0 0 64 52" role="img" aria-label="Docker whale" style="flex:none"><g fill="#fff"><rect x="14" y="25" width="7" height="6" rx="1"/><rect x="22" y="25" width="7" height="6" rx="1"/><rect x="30" y="25" width="7" height="6" rx="1"/><rect x="38" y="25" width="7" height="6" rx="1"/><rect x="22" y="18" width="7" height="6" rx="1"/><rect x="30" y="18" width="7" height="6" rx="1"/><rect x="30" y="11" width="7" height="6" rx="1"/><path d="M5 33h45c0-6 3-10 7-10-1 3 0 5 1 6 2-1 4-1 5 0-1 4-4 6-8 6-4 10-13 15-25 15C16 50 6 44 5 33Z"/></g><circle cx="19" cy="40" r="1.8" fill="#1d63ed"/></svg>Docker</h1><p>Package it once, run it anywhere</p></div></header>
 <main>
 
 <section class="card">
@@ -841,7 +841,8 @@ node_modules
 <li><code>latest</code> does not mean "newest"; it is only the default tag. Use version tags in production.</li>
 <li>Images are made of <b>layers</b>, so push and pull transfer only the missing ones.</li>
 </ul>
-<p><b>On AWS:</b> the registry is <b>ECR</b>, private by default, with access controlled by <b>IAM</b>.</p>`]
+<p><b>On AWS:</b> the registry is <b>ECR</b>, private by default, with access controlled by <b>IAM</b>.</p>
+<p><a class="more" href="registry.html">Push your own images, step by step →</a></p>`]
 };
 const nodes = document.querySelectorAll('button.node');
 for (const n of nodes) n.onclick = () => {

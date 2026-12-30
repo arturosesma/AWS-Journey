@@ -1,0 +1,37 @@
+services:
+  proxy:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.prod
+    image: example-user/api:1.0
+    expose:
+      - "3000"
+    env_file:
+      - path: .env
+        required: false
+    deploy:
+      replicas: 3
+    volumes:
+      - uploads:/app/uploads
+  worker:
+    image: example-user/api:1.0
+    command: ["node", "worker.js"]
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      - queue
+  queue:
+    image: rabbitmq:4-management
+    ports:
+      - "127.0.0.1:15672:15672"
+
+volumes:
+  uploads:

@@ -51,6 +51,7 @@ td:nth-child(2){width:48%}
 <section class="card"><h2>Images</h2><div class="tbl"><table><tr><th>#</th><th>Command</th><th>What it does</th></tr>
 <tr><td>6</td><td><code>docker build -t example-app .</code></td><td>Builds an image from the Dockerfile in this folder</td></tr>
 <tr><td>7</td><td><code>docker build --no-cache -t example-app .</code></td><td>Builds again without using cached layers</td></tr>
+<tr><td>★</td><td><code>docker buildx build --platform linux/amd64,linux/arm64 -t example-user/example-app:1.0 --push .</code></td><td>Extra: builds for several processors and uploads the result (<a href="registry.html">why it matters</a>)</td></tr>
 <tr><td>8</td><td><code>docker images</code></td><td>Lists local images</td></tr>
 <tr><td>9</td><td><code>docker pull nginx:alpine</code></td><td>Downloads an image from a registry</td></tr>
 <tr><td>10</td><td><code>docker push example-user/example-app:1.0</code></td><td>Uploads an image to a registry</td></tr>
